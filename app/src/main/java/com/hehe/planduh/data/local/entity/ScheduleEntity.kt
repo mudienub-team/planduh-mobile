@@ -6,6 +6,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalTime
 
 @Entity(
@@ -29,4 +30,7 @@ data class ScheduleEntity(
     @ColumnInfo(name = "end_time") val endTime: LocalTime? = null,
     val room: String? = null,
     @ColumnInfo(name = "teacher_name") val teacherName: String? = null,
+    /** Added in DB v2. Both null = repeats every week with no end date. */
+    @ColumnInfo(name = "start_date") val startDate: LocalDate? = null,
+    @ColumnInfo(name = "end_date") val endDate: LocalDate? = null,
 )

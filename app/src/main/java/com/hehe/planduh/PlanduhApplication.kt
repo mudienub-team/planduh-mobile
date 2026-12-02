@@ -1,6 +1,8 @@
 package com.hehe.planduh
 
 import android.app.Application
+import android.content.pm.ApplicationInfo
+import com.hehe.planduh.data.dummy.DummySeeder
 import com.hehe.planduh.data.local.PlanduhDatabase
 import com.hehe.planduh.data.repository.NoteRepositoryImpl
 import com.hehe.planduh.data.repository.PeriodRepositoryImpl
@@ -14,6 +16,10 @@ import com.hehe.planduh.domain.repository.ScheduleRepository
 import com.hehe.planduh.domain.repository.SubjectRepository
 import com.hehe.planduh.domain.repository.TaskRepository
 import com.hehe.planduh.domain.repository.UserRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class PlanduhApplication : Application() {
     // Manual DI (lazy singletons). Swap for Hilt/Koin later if needed.
@@ -25,4 +31,22 @@ class PlanduhApplication : Application() {
     val scheduleRepository: ScheduleRepository by lazy { ScheduleRepositoryImpl(database.scheduleDao()) }
     val taskRepository: TaskRepository by lazy { TaskRepositoryImpl(database.taskDao()) }
     val noteRepository: NoteRepository by lazy { NoteRepositoryImpl(database.noteDao()) }
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onCreate() {
+        super.onCreate()
+        // TEMPORARY: copy the dummy data into Room in debug builds only (see DummySeeder).
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            appScope.launch {
+                DummySeeder.seedIfEmpty(
+                    userId = PlanduhDatabase.DEFAULT_USER_ID,
+                    periods = periodRepository,
+                    subjects = subjectRepository,
+                    schedules = scheduleRepository,
+                    tasks = taskRepository,
+                )
+            }
+        }
+    }
 }

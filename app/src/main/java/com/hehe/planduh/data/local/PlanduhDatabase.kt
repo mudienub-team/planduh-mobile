@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.hehe.planduh.data.local.converter.Converters
 import com.hehe.planduh.data.local.dao.NoteDao
@@ -29,7 +30,7 @@ import com.hehe.planduh.data.local.entity.UserEntity
         TaskEntity::class,
         NoteEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -45,8 +46,17 @@ abstract class PlanduhDatabase : RoomDatabase() {
         const val NAME = "planduh.db"
         const val DEFAULT_USER_ID = 1
 
+        /** v2: a schedule can be limited to a date range (the "Rentang" option of the add form). */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE schedules ADD COLUMN start_date TEXT")
+                db.execSQL("ALTER TABLE schedules ADD COLUMN end_date TEXT")
+            }
+        }
+
         fun create(context: Context): PlanduhDatabase =
             Room.databaseBuilder(context.applicationContext, PlanduhDatabase::class.java, NAME)
+                .addMigrations(MIGRATION_1_2)
                 .addCallback(SeedCallback)
                 .build()
     }

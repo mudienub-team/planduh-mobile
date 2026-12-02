@@ -48,8 +48,10 @@ fun PlanduhIndicator(
     tone: StatusTone = StatusTone.Warning,
     size: Dp = 32.dp,
     shape: Shape = CircleShape,
+    container: Color = tone.container,
+    content: Color = tone.content,
 ) {
-    Box(modifier.size(size).clip(shape).background(tone.container), contentAlignment = Alignment.Center) {
-        Text(glyph, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = tone.content)
+    Box(modifier.size(size).clip(shape).background(container), contentAlignment = Alignment.Center) {
+        Text(glyph, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = content)
     }
 }

@@ -4,6 +4,7 @@ import com.hehe.planduh.domain.model.Period
 import com.hehe.planduh.domain.model.Schedule
 import com.hehe.planduh.domain.model.Subject
 import com.hehe.planduh.domain.model.Task
+import com.hehe.planduh.domain.model.isActiveOn
 import com.hehe.planduh.domain.model.TaskStatus
 import com.hehe.planduh.ui.components.molecules.ScheduleStatus
 import com.hehe.planduh.ui.format.countdownText
@@ -34,7 +35,7 @@ fun buildHomeUiState(
 
     // Today's schedules, sorted by start time
     val todays = schedules
-        .filter { it.subjectId in subjectById && it.dayOfWeek == today.dayOfWeek }
+        .filter { it.subjectId in subjectById && it.dayOfWeek == today.dayOfWeek && it.isActiveOn(today) }
         .sortedBy { it.startTime }
 
     // "Next" = the first schedule that has not started yet
