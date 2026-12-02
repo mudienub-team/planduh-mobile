@@ -4,6 +4,7 @@ import com.hehe.planduh.domain.logic.findConflicts
 import com.hehe.planduh.domain.model.Schedule
 import com.hehe.planduh.domain.model.Subject
 import com.hehe.planduh.domain.model.effectiveEnd
+import com.hehe.planduh.domain.model.isActiveOn
 import com.hehe.planduh.ui.components.organisms.CalendarBlock
 import com.hehe.planduh.ui.components.organisms.CalendarDay
 import com.hehe.planduh.ui.format.abbreviation
@@ -23,7 +24,8 @@ private fun LocalTime.minuteOfDay() = hour * 60 + minute
 /**
  * Maps domain models to the weekly screen state.
  * [subjects] must already be limited to the active period; schedules of other subjects are ignored.
- * Schedules repeat every week (no dates in the model), so [weekOffset] only moves the date label and "today".
+ * Schedules repeat every week unless they have a date range, so [weekOffset] moves the date label, "today"
+ * and which dated schedules are visible.
  */
 fun buildScheduleUiState(
     now: LocalDateTime,
@@ -35,7 +37,10 @@ fun buildScheduleUiState(
     val weekStart = today.startOfWeek().plusWeeks(weekOffset.toLong())
 
     val subjectById = subjects.associateBy { it.id }
-    val items = schedules.filter { it.subjectId in subjectById }
+    // A schedule with a date range only shows in the weeks (and on the days) that fall inside that range.
+    val items = schedules.filter {
+        it.subjectId in subjectById && it.isActiveOn(weekStart.plusDays((it.dayOfWeek.value - 1).toLong()))
+    }
 
     val conflicts = findConflicts(items)
     val conflictIds = conflicts.flatMap { listOf(it.first.id, it.second.id) }.toSet()

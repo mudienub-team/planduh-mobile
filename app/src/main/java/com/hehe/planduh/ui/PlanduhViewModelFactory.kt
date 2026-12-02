@@ -5,14 +5,30 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.hehe.planduh.PlanduhApplication
+import com.hehe.planduh.ui.screens.home.HomeViewModel
 import com.hehe.planduh.ui.screens.schedule.ScheduleViewModel
 import com.hehe.planduh.ui.screens.schedule.add.AddScheduleViewModel
 
 /** Builds ViewModels that need repositories, using the manual DI in [PlanduhApplication]. */
 object PlanduhViewModelFactory {
     val Instance: ViewModelProvider.Factory = viewModelFactory {
+        initializer {
+            HomeViewModel(
+                userRepository = app().userRepository,
+                periodRepository = app().periodRepository,
+                subjectRepository = app().subjectRepository,
+                scheduleRepository = app().scheduleRepository,
+                taskRepository = app().taskRepository,
+            )
+        }
         initializer { ScheduleViewModel(app().subjectRepository, app().scheduleRepository) }
-        initializer { AddScheduleViewModel(app().subjectRepository, app().scheduleRepository) }
+        initializer {
+            AddScheduleViewModel(
+                subjectRepository = app().subjectRepository,
+                scheduleRepository = app().scheduleRepository,
+                periodRepository = app().periodRepository,
+            )
+        }
     }
 }
 

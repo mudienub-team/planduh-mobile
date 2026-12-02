@@ -25,7 +25,7 @@ import com.hehe.planduh.ui.components.molecules.LabeledField
 import com.hehe.planduh.ui.components.molecules.ReminderRow
 import com.hehe.planduh.ui.theme.PlanduhColors
 
-/** "Pengingat" card of the Add Schedule form: two switches and a frequency chip row. */
+/** "Pengingat" card of the Add Schedule form: two switches, a frequency chip row and optional extra content. */
 @Composable
 fun ReminderCard(
     beforeStartEnabled: Boolean,
@@ -37,6 +37,8 @@ fun ReminderCard(
     selectedFrequency: Int,
     onFrequencySelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** Extra controls under the frequency chips, e.g. the from/until dates of "Rentang". */
+    extraContent: @Composable () -> Unit = {},
 ) {
     val shape = RoundedCornerShape(20.dp)
     Column(
@@ -79,5 +81,6 @@ fun ReminderCard(
                 }
             }
         }
+        extraContent()
     }
 }

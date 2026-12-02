@@ -9,12 +9,15 @@ import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-/** Temporary data for the Home design. Will be replaced by a real data source (Room) later. */
+/**
+ * Sample data. At runtime it is only the source for [DummySeeder], which copies it into Room;
+ * the screens read from the database, never from this object.
+ * [now] and [tasks] are only used by @Preview functions.
+ */
 object DummyData {
-    /** Thursday, 19 November 2026 09:05. */
+    /** Fixed moment for previews only (Thursday, 19 November 2026 09:05). The app uses the device clock. */
     val now: LocalDateTime = LocalDateTime.of(2026, 11, 19, 9, 5)
 
-    // There is no User model in the ERD yet, so the user name lives here for now.
     const val USER_NAME = "Rina"
 
     val periods = listOf(
@@ -54,7 +57,7 @@ object DummyData {
 
     // Weekly schedule from the "Jadwal Pelajaran" design. Wednesday has one deliberate clash (MTK / IPA).
     val schedules = listOf(
-        // Thursday (also drives the Home design)
+        // Thursday
         schedule(1, 3, DayOfWeek.THURSDAY, 7 to 0, 8 to 30, "Ruang 08"),
         schedule(2, 1, DayOfWeek.THURSDAY, 9 to 30, 11 to 0, "Ruang 12"),
         schedule(3, 2, DayOfWeek.THURSDAY, 11 to 0, 12 to 30, "Lab. Sains"),
@@ -78,41 +81,43 @@ object DummyData {
         schedule(17, 11, DayOfWeek.FRIDAY, 10 to 0, 12 to 0),
     )
 
-    val tasks = listOf(
-        Task(
-            id = 1,
-            subjectId = 1,
-            title = "Latihan Soal Bab 4 – MTK",
-            deadline = LocalDateTime.of(2026, 11, 20, 19, 0),
-            status = TaskStatus.NOT_DONE,
-        ),
-        Task(
-            id = 2,
-            subjectId = 1,
-            title = "Latihan Soal Bab 4 – MTK",
-            deadline = LocalDateTime.of(2026, 11, 20, 19, 0),
-            status = TaskStatus.NOT_DONE,
-        ),
-        Task(
-            id = 3,
-            subjectId = 1,
-            title = "Latihan Soal Bab 4 – MTK",
-            deadline = LocalDateTime.of(2026, 11, 20, 19, 0),
-            status = TaskStatus.NOT_DONE,
-        ),
-        Task(
-            id = 4,
-            subjectId = 1,
-            title = "Latihan Soal Bab 4 – MTK",
-            deadline = LocalDateTime.of(2026, 11, 20, 19, 0),
-            status = TaskStatus.NOT_DONE,
-        ),
-        Task(
-            id = 5,
-            subjectId = 1,
-            title = "Latihan Soal Bab 4 – MTK",
-            deadline = LocalDateTime.of(2026, 11, 20, 19, 0),
-            status = TaskStatus.NOT_DONE,
-        ),
+    /**
+     * A dummy task. The deadline is relative ([daysAhead] days after the moment of seeding) so the Home
+     * "Tugas Terdekat" list is never empty because the dates are in the past. The subject is matched by
+     * name, so it works even if the subject ids in the database are not 1..11.
+     */
+    data class TaskSeed(
+        val subjectName: String,
+        val title: String,
+        val daysAhead: Long,
+        val hour: Int,
+        val minute: Int = 0,
     )
+
+    val taskSeeds = listOf(
+        TaskSeed("Matematika", "Latihan Soal Bab 4 – MTK", daysAhead = 1, hour = 19),
+        TaskSeed("IPA", "Laporan Praktikum Fotosintesis", daysAhead = 2, hour = 16),
+        TaskSeed("Bahasa Inggris", "Essay: My Holiday", daysAhead = 3, hour = 20),
+        TaskSeed("IPS", "Rangkuman Bab 2 – IPS", daysAhead = 5, hour = 18),
+        TaskSeed("Bahasa Indonesia", "Membaca Cerpen & Ringkasan", daysAhead = 7, hour = 19),
+    )
+
+    /** Builds domain tasks from [taskSeeds] relative to [base], for a given list of subjects. */
+    fun tasksFor(base: LocalDateTime, subjects: List<Subject>): List<Task> {
+        val byName = subjects.associateBy { it.name.lowercase() }
+        return taskSeeds.mapNotNull { seed ->
+            val subject = byName[seed.subjectName.lowercase()] ?: return@mapNotNull null
+            Task(
+                id = 0,
+                subjectId = subject.id,
+                title = seed.title,
+                givenDate = base.toLocalDate(),
+                deadline = base.toLocalDate().plusDays(seed.daysAhead).atTime(seed.hour, seed.minute),
+                status = TaskStatus.NOT_DONE,
+            )
+        }
+    }
+
+    /** Tasks for previews. */
+    val tasks: List<Task> = tasksFor(now, subjects).mapIndexed { i, t -> t.copy(id = i + 1) }
 }

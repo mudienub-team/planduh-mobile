@@ -1,23 +1,60 @@
 package com.hehe.planduh.ui.screens.home
 
 import androidx.lifecycle.ViewModel
-import com.hehe.planduh.data.dummy.DummyData
-import kotlinx.coroutines.flow.MutableStateFlow
+import androidx.lifecycle.viewModelScope
+import com.hehe.planduh.data.local.PlanduhDatabase
+import com.hehe.planduh.domain.model.Period
+import com.hehe.planduh.domain.model.Schedule
+import com.hehe.planduh.domain.model.Subject
+import com.hehe.planduh.domain.model.Task
+import com.hehe.planduh.domain.repository.PeriodRepository
+import com.hehe.planduh.domain.repository.ScheduleRepository
+import com.hehe.planduh.domain.repository.SubjectRepository
+import com.hehe.planduh.domain.repository.TaskRepository
+import com.hehe.planduh.domain.repository.UserRepository
+import com.hehe.planduh.util.deviceMinuteTicker
+import com.hehe.planduh.util.deviceNow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import java.time.LocalDateTime
 
-class HomeViewModel : ViewModel() {
+/** Everything Home reads from Room, before it is mapped to display text. */
+private data class HomeData(
+    val userName: String,
+    val periods: List<Period>,
+    val subjects: List<Subject>,
+    val schedules: List<Schedule>,
+    val tasks: List<Task>,
+)
 
-    // TODO: replace DummyData with a repository once a data source exists.
-    private val _uiState = MutableStateFlow(
-        buildHomeUiState(
-            now = DummyData.now,
-            userName = DummyData.USER_NAME,
-            periods = DummyData.periods,
-            subjects = DummyData.subjects,
-            schedules = DummyData.schedules,
-            tasks = DummyData.tasks,
-        ),
+class HomeViewModel(
+    userRepository: UserRepository,
+    periodRepository: PeriodRepository,
+    subjectRepository: SubjectRepository,
+    scheduleRepository: ScheduleRepository,
+    taskRepository: TaskRepository,
+    userId: Int = PlanduhDatabase.DEFAULT_USER_ID,
+    nowProvider: () -> LocalDateTime = ::deviceNow,
+) : ViewModel() {
+
+    private val data = combine(
+        userRepository.observeName(userId),
+        periodRepository.observeAll(userId),
+        subjectRepository.observeInActivePeriod(userId),
+        scheduleRepository.observeAll(),
+        taskRepository.observeAll(),
+    ) { name, periods, subjects, schedules, tasks ->
+        HomeData(name.orEmpty(), periods, subjects, schedules, tasks)
+    }
+
+    // Rebuilt when the database changes and at the start of every minute (device clock).
+    val uiState: StateFlow<HomeUiState> = combine(data, deviceMinuteTicker(nowProvider)) { d, now ->
+        buildHomeUiState(now, d.userName, d.periods, d.subjects, d.schedules, d.tasks)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = buildHomeUiState(nowProvider(), "", emptyList(), emptyList(), emptyList(), emptyList()),
     )
-    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 }

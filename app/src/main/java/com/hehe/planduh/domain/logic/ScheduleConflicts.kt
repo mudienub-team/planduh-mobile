@@ -1,6 +1,7 @@
 package com.hehe.planduh.domain.logic
 
 import com.hehe.planduh.domain.model.Schedule
+import com.hehe.planduh.domain.model.datesOverlap
 import com.hehe.planduh.domain.model.effectiveEnd
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -16,7 +17,7 @@ data class ScheduleConflict(
     fun involves(scheduleId: Int): Boolean = first.id == scheduleId || second.id == scheduleId
 }
 
-/** Finds every pair of schedules that overlap on the same day. Back-to-back (11:00 / 11:00) is not a clash. */
+/** Finds every pair of schedules that overlap on the same day (and whose date ranges overlap). Back-to-back (11:00 / 11:00) is not a clash. */
 fun findConflicts(schedules: List<Schedule>): List<ScheduleConflict> =
     schedules
         .groupBy { it.dayOfWeek }
@@ -30,6 +31,8 @@ fun findConflicts(schedules: List<Schedule>): List<ScheduleConflict> =
                         val b = sorted[j]
                         // Sorted by start time, so once b starts after a ends, every later one does too.
                         if (!b.startTime.isBefore(a.effectiveEnd)) break
+                        // Same weekday and clock overlap, but they only clash if their date ranges meet too.
+                        if (!a.datesOverlap(b)) continue
                         add(ScheduleConflict(a, b, b.startTime, minOf(a.effectiveEnd, b.effectiveEnd)))
                     }
                 }

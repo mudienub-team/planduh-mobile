@@ -17,8 +17,8 @@ fun Period.toEntity() = PeriodEntity(id, userId, name, academicYear, semester, i
 fun SubjectEntity.toDomain() = Subject(id, periodId, name)
 fun Subject.toEntity() = SubjectEntity(id, periodId, name)
 
-fun ScheduleEntity.toDomain() = Schedule(id, subjectId, dayOfWeek, startTime, endTime, room, teacherName)
-fun Schedule.toEntity() = ScheduleEntity(id, subjectId, dayOfWeek, startTime, endTime, room, teacherName)
+fun ScheduleEntity.toDomain() = Schedule(id, subjectId, dayOfWeek, startTime, endTime, room, teacherName, startDate, endDate)
+fun Schedule.toEntity() = ScheduleEntity(id, subjectId, dayOfWeek, startTime, endTime, room, teacherName, startDate, endDate)
 
 fun TaskEntity.toDomain() = Task(id, subjectId, title, description, givenDate, deadline, status)
 fun Task.toEntity() = TaskEntity(id, subjectId, title, description, givenDate, deadline, status)

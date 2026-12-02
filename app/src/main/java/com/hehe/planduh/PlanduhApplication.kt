@@ -36,7 +36,7 @@ class PlanduhApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // TEMPORARY: seed dummy periods/subjects/schedules in debug builds only (see DummySeeder).
+        // TEMPORARY: copy the dummy data into Room in debug builds only (see DummySeeder).
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             appScope.launch {
                 DummySeeder.seedIfEmpty(
@@ -44,6 +44,7 @@ class PlanduhApplication : Application() {
                     periods = periodRepository,
                     subjects = subjectRepository,
                     schedules = scheduleRepository,
+                    tasks = taskRepository,
                 )
             }
         }

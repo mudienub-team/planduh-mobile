@@ -17,6 +17,9 @@ fun timeRangeText(start: LocalTime, end: LocalTime?): String =
 fun LocalDate.toFullDateText(): String =
     "${dayOfWeek.displayName()}, $dayOfMonth ${month.displayName()} $year"
 
+/** "2 Des 2026". */
+fun LocalDate.toMediumDateText(): String = "$dayOfMonth ${month.shortName()} $year"
+
 /** "19 Nov". */
 fun LocalDate.toShortDateText(): String = "$dayOfMonth ${month.shortName()}"
 

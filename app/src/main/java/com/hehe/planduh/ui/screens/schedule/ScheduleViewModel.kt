@@ -5,7 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.hehe.planduh.data.local.PlanduhDatabase
 import com.hehe.planduh.domain.repository.ScheduleRepository
 import com.hehe.planduh.domain.repository.SubjectRepository
-import com.hehe.planduh.data.dummy.DummyData
+import com.hehe.planduh.util.deviceMinuteTicker
+import com.hehe.planduh.util.deviceNow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,8 +19,7 @@ class ScheduleViewModel(
     subjectRepository: SubjectRepository,
     scheduleRepository: ScheduleRepository,
     userId: Int = PlanduhDatabase.DEFAULT_USER_ID,
-    // TODO: switch to LocalDateTime.now() once the Home design is done (DummyData.now matches the Figma week).
-    private val nowProvider: () -> LocalDateTime = { DummyData.now },
+    private val nowProvider: () -> LocalDateTime = ::deviceNow,
 ) : ViewModel() {
 
     private val weekOffset = MutableStateFlow(0)
@@ -28,8 +28,9 @@ class ScheduleViewModel(
         weekOffset,
         subjectRepository.observeInActivePeriod(userId),
         scheduleRepository.observeAll(),
-    ) { offset, subjects, schedules ->
-        buildScheduleUiState(nowProvider(), offset, subjects, schedules)
+        deviceMinuteTicker(nowProvider),
+    ) { offset, subjects, schedules, now ->
+        buildScheduleUiState(now, offset, subjects, schedules)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
