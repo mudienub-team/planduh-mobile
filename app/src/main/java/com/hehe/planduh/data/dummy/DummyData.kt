@@ -32,21 +32,50 @@ object DummyData {
         Subject(id = 1, periodId = 1, name = "Matematika"),
         Subject(id = 2, periodId = 1, name = "IPA"),
         Subject(id = 3, periodId = 1, name = "Bahasa Inggris"),
+        Subject(id = 4, periodId = 1, name = "PJOK"),
+        Subject(id = 5, periodId = 1, name = "Bahasa Indonesia"),
+        Subject(id = 6, periodId = 1, name = "IPS"),
+        Subject(id = 7, periodId = 1, name = "Sejarah"),
+        Subject(id = 8, periodId = 1, name = "Seni"),
+        Subject(id = 9, periodId = 1, name = "Agama"),
+        Subject(id = 10, periodId = 1, name = "PKn"),
+        Subject(id = 11, periodId = 1, name = "Informatika"),
     )
 
+    private fun schedule(
+        id: Int, subjectId: Int, day: DayOfWeek,
+        start: Pair<Int, Int>, end: Pair<Int, Int>, room: String? = null,
+    ) = Schedule(
+        id = id, subjectId = subjectId, dayOfWeek = day,
+        startTime = LocalTime.of(start.first, start.second),
+        endTime = LocalTime.of(end.first, end.second),
+        room = room,
+    )
+
+    // Weekly schedule from the "Jadwal Pelajaran" design. Wednesday has one deliberate clash (MTK / IPA).
     val schedules = listOf(
-        Schedule(
-            id = 1, subjectId = 3, dayOfWeek = DayOfWeek.THURSDAY,
-            startTime = LocalTime.of(7, 0), endTime = LocalTime.of(8, 30), room = "Ruang 08",
-        ),
-        Schedule(
-            id = 2, subjectId = 1, dayOfWeek = DayOfWeek.THURSDAY,
-            startTime = LocalTime.of(9, 30), endTime = LocalTime.of(11, 0), room = "Ruang 12",
-        ),
-        Schedule(
-            id = 3, subjectId = 2, dayOfWeek = DayOfWeek.THURSDAY,
-            startTime = LocalTime.of(11, 0), endTime = LocalTime.of(12, 30), room = "Lab. Sains",
-        ),
+        // Thursday (also drives the Home design)
+        schedule(1, 3, DayOfWeek.THURSDAY, 7 to 0, 8 to 30, "Ruang 08"),
+        schedule(2, 1, DayOfWeek.THURSDAY, 9 to 30, 11 to 0, "Ruang 12"),
+        schedule(3, 2, DayOfWeek.THURSDAY, 11 to 0, 12 to 30, "Lab. Sains"),
+        schedule(4, 5, DayOfWeek.THURSDAY, 13 to 0, 14 to 30),
+        // Monday
+        schedule(5, 1, DayOfWeek.MONDAY, 7 to 0, 8 to 30),
+        schedule(6, 2, DayOfWeek.MONDAY, 9 to 0, 10 to 30),
+        schedule(7, 4, DayOfWeek.MONDAY, 11 to 0, 12 to 0),
+        // Tuesday
+        schedule(8, 5, DayOfWeek.TUESDAY, 7 to 0, 8 to 30),
+        schedule(9, 7, DayOfWeek.TUESDAY, 9 to 0, 10 to 0),
+        schedule(10, 3, DayOfWeek.TUESDAY, 10 to 30, 12 to 0),
+        // Wednesday
+        schedule(11, 6, DayOfWeek.WEDNESDAY, 7 to 0, 8 to 0),
+        schedule(12, 1, DayOfWeek.WEDNESDAY, 8 to 30, 10 to 0),
+        schedule(13, 2, DayOfWeek.WEDNESDAY, 9 to 30, 11 to 0),
+        schedule(14, 8, DayOfWeek.WEDNESDAY, 11 to 30, 12 to 30),
+        // Friday
+        schedule(15, 9, DayOfWeek.FRIDAY, 7 to 0, 8 to 0),
+        schedule(16, 10, DayOfWeek.FRIDAY, 8 to 0, 9 to 30),
+        schedule(17, 11, DayOfWeek.FRIDAY, 10 to 0, 12 to 0),
     )
 
     val tasks = listOf(

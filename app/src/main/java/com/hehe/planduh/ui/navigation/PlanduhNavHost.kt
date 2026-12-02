@@ -8,7 +8,8 @@ import androidx.navigation.compose.composable
 import com.hehe.planduh.ui.screens.home.HomeRoute
 import com.hehe.planduh.ui.screens.notes.NotesScreen
 import com.hehe.planduh.ui.screens.profile.ProfileScreen
-import com.hehe.planduh.ui.screens.schedule.ScheduleScreen
+import com.hehe.planduh.ui.screens.schedule.ScheduleRoute
+import com.hehe.planduh.ui.screens.schedule.add.AddScheduleRoute
 import com.hehe.planduh.ui.screens.tasks.TasksScreen
 
 @Composable
@@ -22,7 +23,8 @@ fun PlanduhNavHost(
         modifier = modifier,
     ) {
         composable(PlanduhTab.Home.route) { HomeRoute() }
-        composable(PlanduhTab.Schedule.route) { ScheduleScreen() }
+        composable(PlanduhTab.Schedule.route) { ScheduleRoute() }
+        composable(PlanduhRoutes.AddSchedule) { AddScheduleRoute() }
         composable(PlanduhTab.Tasks.route) { TasksScreen() }
         composable(PlanduhTab.Notes.route) { NotesScreen() }
         composable(PlanduhTab.Profile.route) { ProfileScreen() }

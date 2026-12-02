@@ -41,3 +41,16 @@ fun deadlineText(now: LocalDateTime, deadline: LocalDateTime): String {
     }
     return "Deadline $label · ${deadline.toLocalTime().toClockText()}"
 }
+
+/** "09:30–10:00" (no spaces; used in the clash message). */
+fun timeSpanText(start: LocalTime, end: LocalTime): String = "${start.toClockText()}–${end.toClockText()}"
+
+/** "16 – 22 November 2026", "30 Nov – 6 Des 2026", "29 Des 2026 – 4 Jan 2027". */
+fun weekRangeText(start: LocalDate, end: LocalDate): String = when {
+    start.year == end.year && start.month == end.month ->
+        "${start.dayOfMonth} – ${end.dayOfMonth} ${end.month.displayName()} ${end.year}"
+    start.year == end.year ->
+        "${start.toShortDateText()} – ${end.toShortDateText()} ${end.year}"
+    else ->
+        "${start.toShortDateText()} ${start.year} – ${end.toShortDateText()} ${end.year}"
+}

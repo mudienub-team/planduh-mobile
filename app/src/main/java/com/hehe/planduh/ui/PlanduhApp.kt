@@ -23,13 +23,23 @@ fun PlanduhApp() {
     PlanduhTheme {
         val navController = rememberNavController()
         val backStackEntry by navController.currentBackStackEntryAsState()
-        val selectedTab = PlanduhTab.fromRoute(backStackEntry?.destination?.route) ?: PlanduhTab.Home
+        val route = backStackEntry?.destination?.route
+        val currentTab = PlanduhTab.fromRoute(route)
+        // Sub-screens (e.g. Tambah Jadwal) hide the bottom bar.
+        val showBottomBar = route == null || currentTab != null
 
         CompositionLocalProvider(LocalNavController provides navController) {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
                 containerColor = PlanduhColors.Background,
-                bottomBar = { PlanduhBottomBar(selected = selectedTab, onSelect = { navController.navTo(it) }) },
+                bottomBar = {
+                    if (showBottomBar) {
+                        PlanduhBottomBar(
+                            selected = currentTab ?: PlanduhTab.Home,
+                            onSelect = { navController.navTo(it) },
+                        )
+                    }
+                },
             ) { innerPadding ->
                 PlanduhNavHost(navController, Modifier.padding(innerPadding))
             }
