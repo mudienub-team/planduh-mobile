@@ -3,13 +3,15 @@ package com.hehe.planduh.ui.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.hehe.planduh.ui.screens.home.HomeRoute
 import com.hehe.planduh.ui.screens.notes.NotesScreen
 import com.hehe.planduh.ui.screens.profile.ProfileScreen
 import com.hehe.planduh.ui.screens.schedule.ScheduleRoute
-import com.hehe.planduh.ui.screens.schedule.add.AddScheduleRoute
+import com.hehe.planduh.ui.screens.schedule.form.FormScheduleRoute
 import com.hehe.planduh.ui.screens.tasks.TasksScreen
 
 @Composable
@@ -24,7 +26,11 @@ fun PlanduhNavHost(
     ) {
         composable(PlanduhTab.Home.route) { HomeRoute() }
         composable(PlanduhTab.Schedule.route) { ScheduleRoute() }
-        composable(PlanduhRoutes.AddSchedule) { AddScheduleRoute() }
+        composable(PlanduhRoutes.AddSchedule) { FormScheduleRoute() }
+        composable(
+            route = PlanduhRoutes.EditSchedule,
+            arguments = listOf(navArgument(PlanduhRoutes.ScheduleIdArg) { type = NavType.IntType }),
+        ) { FormScheduleRoute() }
         composable(PlanduhTab.Tasks.route) { TasksScreen() }
         composable(PlanduhTab.Notes.route) { NotesScreen() }
         composable(PlanduhTab.Profile.route) { ProfileScreen() }

@@ -54,6 +54,8 @@ fun ScheduleRoute(
         onPreviousWeek = viewModel::previousWeek,
         onNextWeek = viewModel::nextWeek,
         onAddClick = { nav?.navTo(PlanduhRoutes.AddSchedule) },
+        // Tapping a block goes straight to the edit form (it has Simpan Perubahan and Hapus Jadwal).
+        onBlockClick = { id -> nav?.navTo(PlanduhRoutes.editSchedule(id)) },
         modifier = modifier,
     )
 }
@@ -65,6 +67,7 @@ fun ScheduleScreen(
     onNextWeek: () -> Unit,
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onBlockClick: (scheduleId: Int) -> Unit = {},
 ) {
     Box(modifier.fillMaxSize()) {
         Column(
@@ -113,6 +116,7 @@ fun ScheduleScreen(
                 blocks = state.blocks,
                 startHour = state.startHour,
                 endHour = state.endHour,
+                onBlockClick = onBlockClick,
             )
 
             Spacer(Modifier.height(72.dp)) // keeps the last hour clear of the FAB
