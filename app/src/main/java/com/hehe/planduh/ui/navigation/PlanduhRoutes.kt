@@ -9,4 +9,12 @@ object PlanduhRoutes {
     const val EditSchedule = "schedule/edit/{$ScheduleIdArg}"
 
     fun editSchedule(scheduleId: Int) = "schedule/edit/$scheduleId"
+
+    const val AddTask = "tasks/add"
+
+    /** Name of the route argument that holds the id of the task being edited. */
+    const val TaskIdArg = "taskId"
+    const val EditTask = "tasks/edit/{$TaskIdArg}"
+
+    fun editTask(taskId: Int) = "tasks/edit/$taskId"
 }

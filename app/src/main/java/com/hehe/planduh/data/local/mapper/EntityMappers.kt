@@ -7,6 +7,8 @@ import com.hehe.planduh.data.local.entity.SubjectEntity
 import com.hehe.planduh.data.local.entity.TaskEntity
 import com.hehe.planduh.domain.model.Note
 import com.hehe.planduh.domain.model.Period
+import com.hehe.planduh.domain.model.ReminderOffset
+import com.hehe.planduh.domain.model.ReminderUnit
 import com.hehe.planduh.domain.model.Schedule
 import com.hehe.planduh.domain.model.Subject
 import com.hehe.planduh.domain.model.Task
@@ -20,8 +22,36 @@ fun Subject.toEntity() = SubjectEntity(id, periodId, name)
 fun ScheduleEntity.toDomain() = Schedule(id, subjectId, dayOfWeek, startTime, endTime, room, teacherName, startDate, endDate)
 fun Schedule.toEntity() = ScheduleEntity(id, subjectId, dayOfWeek, startTime, endTime, room, teacherName, startDate, endDate)
 
-fun TaskEntity.toDomain() = Task(id, subjectId, title, description, givenDate, deadline, status)
-fun Task.toEntity() = TaskEntity(id, subjectId, title, description, givenDate, deadline, status)
+fun TaskEntity.toDomain() = Task(
+    id = id,
+    subjectId = subjectId,
+    title = title,
+    description = description,
+    givenDate = givenDate,
+    deadline = deadline,
+    status = status,
+    planAt = planAt,
+    deadlineReminder = reminderOf(deadlineReminderAmount, deadlineReminderUnit),
+    planReminder = reminderOf(planReminderAmount, planReminderUnit),
+)
+
+fun Task.toEntity() = TaskEntity(
+    id = id,
+    subjectId = subjectId,
+    title = title,
+    description = description,
+    givenDate = givenDate,
+    deadline = deadline,
+    status = status,
+    planAt = planAt,
+    deadlineReminderAmount = deadlineReminder?.amount,
+    deadlineReminderUnit = deadlineReminder?.unit,
+    planReminderAmount = planReminder?.amount,
+    planReminderUnit = planReminder?.unit,
+)
+
+private fun reminderOf(amount: Int?, unit: ReminderUnit?) =
+    if (amount != null && unit != null) ReminderOffset(amount, unit) else null
 
 fun NoteEntity.toDomain() = Note(id, userId, subjectId, title, content, noteDate)
 fun Note.toEntity() = NoteEntity(id, userId, subjectId, title, content, noteDate)

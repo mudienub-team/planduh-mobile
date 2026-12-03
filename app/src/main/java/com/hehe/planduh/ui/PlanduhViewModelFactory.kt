@@ -10,6 +10,8 @@ import com.hehe.planduh.ui.navigation.PlanduhRoutes
 import com.hehe.planduh.ui.screens.home.HomeViewModel
 import com.hehe.planduh.ui.screens.schedule.ScheduleViewModel
 import com.hehe.planduh.ui.screens.schedule.form.FormScheduleViewModel
+import com.hehe.planduh.ui.screens.tasks.TasksViewModel
+import com.hehe.planduh.ui.screens.tasks.form.FormTaskViewModel
 
 /** Builds ViewModels that need repositories, using the manual DI in [PlanduhApplication]. */
 object PlanduhViewModelFactory {
@@ -32,6 +34,16 @@ object PlanduhViewModelFactory {
                 scheduleRepository = app().scheduleRepository,
                 periodRepository = app().periodRepository,
                 scheduleId = handle.get<Int>(PlanduhRoutes.ScheduleIdArg),
+            )
+        }
+        initializer { TasksViewModel(app().taskRepository, app().subjectRepository) }
+        initializer {
+            // The edit route carries the task id; the add route has none (null = new task).
+            val handle = createSavedStateHandle()
+            FormTaskViewModel(
+                taskRepository = app().taskRepository,
+                subjectRepository = app().subjectRepository,
+                taskId = handle.get<Int>(PlanduhRoutes.TaskIdArg),
             )
         }
     }

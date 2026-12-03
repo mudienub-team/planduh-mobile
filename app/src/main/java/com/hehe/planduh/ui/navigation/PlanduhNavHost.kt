@@ -12,7 +12,8 @@ import com.hehe.planduh.ui.screens.notes.NotesScreen
 import com.hehe.planduh.ui.screens.profile.ProfileScreen
 import com.hehe.planduh.ui.screens.schedule.ScheduleRoute
 import com.hehe.planduh.ui.screens.schedule.form.FormScheduleRoute
-import com.hehe.planduh.ui.screens.tasks.TasksScreen
+import com.hehe.planduh.ui.screens.tasks.TasksRoute
+import com.hehe.planduh.ui.screens.tasks.form.FormTaskRoute
 
 @Composable
 fun PlanduhNavHost(
@@ -31,7 +32,12 @@ fun PlanduhNavHost(
             route = PlanduhRoutes.EditSchedule,
             arguments = listOf(navArgument(PlanduhRoutes.ScheduleIdArg) { type = NavType.IntType }),
         ) { FormScheduleRoute() }
-        composable(PlanduhTab.Tasks.route) { TasksScreen() }
+        composable(PlanduhTab.Tasks.route) { TasksRoute() }
+        composable(PlanduhRoutes.AddTask) { FormTaskRoute() }
+        composable(
+            route = PlanduhRoutes.EditTask,
+            arguments = listOf(navArgument(PlanduhRoutes.TaskIdArg) { type = NavType.IntType }),
+        ) { FormTaskRoute() }
         composable(PlanduhTab.Notes.route) { NotesScreen() }
         composable(PlanduhTab.Profile.route) { ProfileScreen() }
     }

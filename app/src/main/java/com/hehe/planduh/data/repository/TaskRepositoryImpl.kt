@@ -19,6 +19,7 @@ class TaskRepositoryImpl(private val dao: TaskDao) : TaskRepository {
     override fun observeBySubject(subjectId: Int): Flow<List<Task>> =
         dao.observeBySubject(subjectId).map { list -> list.map { it.toDomain() } }
 
+    override suspend fun getById(taskId: Int): Task? = dao.getById(taskId)?.toDomain()
     override suspend fun save(task: Task): Int = dao.upsert(task.toEntity()).toInt()
     override suspend fun setStatus(taskId: Int, status: TaskStatus) = dao.setStatus(taskId, status)
     override suspend fun delete(task: Task) = dao.delete(task.toEntity())

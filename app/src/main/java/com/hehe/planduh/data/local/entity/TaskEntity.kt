@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.hehe.planduh.domain.model.ReminderUnit
 import com.hehe.planduh.domain.model.TaskStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -30,4 +31,10 @@ data class TaskEntity(
     val deadline: LocalDateTime? = null,
     /** Stored as enum name: NOT_DONE / DONE. */
     val status: TaskStatus = TaskStatus.NOT_DONE,
+    @ColumnInfo(name = "plan_at") val planAt: LocalDateTime? = null,
+    /** Reminder before the deadline. Null amount or unit = reminder off. Unit is stored as enum name. */
+    @ColumnInfo(name = "deadline_reminder_amount") val deadlineReminderAmount: Int? = null,
+    @ColumnInfo(name = "deadline_reminder_unit") val deadlineReminderUnit: ReminderUnit? = null,
+    @ColumnInfo(name = "plan_reminder_amount") val planReminderAmount: Int? = null,
+    @ColumnInfo(name = "plan_reminder_unit") val planReminderUnit: ReminderUnit? = null,
 )

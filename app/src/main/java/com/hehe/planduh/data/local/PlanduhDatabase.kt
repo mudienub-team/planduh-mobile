@@ -30,7 +30,7 @@ import com.hehe.planduh.data.local.entity.UserEntity
         TaskEntity::class,
         NoteEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -54,9 +54,20 @@ abstract class PlanduhDatabase : RoomDatabase() {
             }
         }
 
+        /** v3: a task can have a work plan (plan_at) and two reminders (amount + unit each). */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tasks ADD COLUMN plan_at TEXT")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN deadline_reminder_amount INTEGER")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN deadline_reminder_unit TEXT")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN plan_reminder_amount INTEGER")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN plan_reminder_unit TEXT")
+            }
+        }
+
         fun create(context: Context): PlanduhDatabase =
             Room.databaseBuilder(context.applicationContext, PlanduhDatabase::class.java, NAME)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(SeedCallback)
                 .build()
     }
