@@ -1,7 +1,6 @@
-package com.hehe.planduh.ui.screens.schedule.add
+package com.hehe.planduh.ui.screens.schedule.form
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,11 +9,17 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -22,6 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hehe.planduh.data.dummy.DummyData
 import com.hehe.planduh.ui.PlanduhViewModelFactory
 import com.hehe.planduh.ui.components.atoms.PlanduhChip
+import com.hehe.planduh.ui.components.molecules.ConfirmDeleteDialog
 import com.hehe.planduh.ui.components.molecules.ConflictBanner
 import com.hehe.planduh.ui.components.molecules.LabeledField
 import com.hehe.planduh.ui.components.molecules.PlanduhDateField
@@ -37,13 +43,14 @@ import com.hehe.planduh.ui.theme.PlanduhColors
 import com.hehe.planduh.ui.theme.PlanduhTheme
 import com.komoui.components.Button
 import com.komoui.components.ButtonSize
+import com.komoui.components.ButtonVariant
 import com.komoui.components.Select
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 
 /** Everything the form can do, so the screen takes one parameter instead of ten lambdas. */
-class AddScheduleActions(
+class FormScheduleActions(
     val onBack: () -> Unit = {},
     val onSubjectSelect: (Int) -> Unit = {},
     val onStartAddSubject: () -> Unit = {},
@@ -59,17 +66,21 @@ class AddScheduleActions(
     val onRangeStartChange: (LocalDate) -> Unit = {},
     val onRangeEndChange: (LocalDate) -> Unit = {},
     val onSave: () -> Unit = {},
+    val onDelete: () -> Unit = {},
+    val onDeleteSubject: () -> Unit = {},
 )
 
 /** Connects the ViewModel to the screen. The screen itself (AddScheduleScreen) is stateless. */
 @Composable
-fun AddScheduleRoute(
+fun FormScheduleRoute(
     modifier: Modifier = Modifier,
-    viewModel: AddScheduleViewModel = viewModel(factory = PlanduhViewModelFactory.Instance),
+    viewModel: FormScheduleViewModel = viewModel(factory = PlanduhViewModelFactory.Instance),
 ) {
     val state by viewModel.uiState.collectAsState()
     val nav = LocalNavController.current
-    val actions = AddScheduleActions(
+    // Edit mode only: the schedule was deleted while this screen was open, so there is nothing left to edit.
+    LaunchedEffect(state.notFound) { if (state.notFound) nav?.navBack() }
+    val actions = FormScheduleActions(
         onBack = { nav?.navBack() },
         onSubjectSelect = viewModel::selectSubject,
         onStartAddSubject = viewModel::startAddSubject,
@@ -85,8 +96,10 @@ fun AddScheduleRoute(
         onRangeStartChange = viewModel::setRangeStart,
         onRangeEndChange = viewModel::setRangeEnd,
         onSave = { viewModel.save { nav?.navBack() } },
+        onDelete = { viewModel.delete { nav?.navBack() } },
+        onDeleteSubject = { viewModel.deleteSubject { nav?.navBack() } },
     )
-    AddScheduleScreen(state, actions, modifier)
+    FormScheduleScreen(state, actions, modifier)
 }
 
 // The form offers Monday to Saturday.
@@ -96,13 +109,22 @@ private val FormDays = DayOfWeek.entries.take(6)
 private val NewSubjectOption = SubjectOption(NEW_SUBJECT_OPTION_ID, "+ Tambah mata pelajaran baru")
 
 @Composable
-fun AddScheduleScreen(
-    state: AddScheduleUiState,
-    actions: AddScheduleActions,
+fun FormScheduleScreen(
+    state: FormScheduleUiState,
+    actions: FormScheduleActions,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxSize().imePadding()) {
-        PlanduhTopBar("Tambah Jadwal", Modifier.padding(horizontal = 16.dp), onBack = actions.onBack)
+    var confirmingDelete by remember { mutableStateOf(false) }
+    var confirmingDeleteSubject by remember { mutableStateOf(false) }
+
+    Column(modifier
+        .fillMaxSize()
+        .imePadding()) {
+        PlanduhTopBar(
+            if (state.isEditing) "Edit Jadwal" else "Tambah Jadwal",
+            Modifier.padding(horizontal = 16.dp),
+            onBack = actions.onBack,
+        )
 
         Column(
             Modifier
@@ -120,7 +142,9 @@ fun AddScheduleScreen(
                         state.subjects.firstOrNull { it.id == state.subjectId }
                     },
                     onOptionSelected = {
-                        if (it.id == NEW_SUBJECT_OPTION_ID) actions.onStartAddSubject() else actions.onSubjectSelect(it.id)
+                        if (it.id == NEW_SUBJECT_OPTION_ID) actions.onStartAddSubject() else actions.onSubjectSelect(
+                            it.id
+                        )
                     },
                     label = { it.name },
                     modifier = Modifier.fillMaxWidth(),
@@ -209,7 +233,10 @@ fun AddScheduleScreen(
             ) {
                 if (state.frequency == ReminderFrequency.Range) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
                             PlanduhDateField(
                                 label = "Dari tanggal",
                                 date = state.rangeStart,
@@ -236,7 +263,7 @@ fun AddScheduleScreen(
             }
         }
 
-        Box(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = actions.onSave,
                 modifier = Modifier.fillMaxWidth(),
@@ -244,20 +271,66 @@ fun AddScheduleScreen(
                 enabled = state.canSave,
                 fullWidth = true,
             ) {
-                Text("Simpan Jadwal")
+                Text(if (state.isEditing) "Simpan Perubahan" else "Simpan Jadwal")
+            }
+            if (state.isEditing) {
+                Button(
+                    onClick = { confirmingDelete = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = ButtonVariant.Destructive,
+                    size = ButtonSize.Lg,
+                    enabled = !state.isLoading,
+                    fullWidth = true,
+                ) { Text("Hapus Jadwal") }
+                if (state.selectedSubjectName != null) {
+                    TextButton(
+                        onClick = { confirmingDeleteSubject = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !state.isLoading,
+                        colors = ButtonDefaults.textButtonColors(contentColor = PlanduhColors.Error),
+                    ) { Text("Hapus Mata Pelajaran") }
+                }
             }
         }
+    }
+
+    if (confirmingDelete) {
+        ConfirmDeleteDialog(
+            title = "Hapus jadwal?",
+            message = "Jadwal ini akan dihapus. Tindakan ini tidak bisa dibatalkan.",
+            onConfirm = {
+                confirmingDelete = false
+                actions.onDelete()
+            },
+            onDismiss = { confirmingDelete = false },
+        )
+    }
+
+    if (confirmingDeleteSubject && state.selectedSubjectName != null) {
+        val count = state.selectedSubjectScheduleCount
+        ConfirmDeleteDialog(
+            title = "Hapus mata pelajaran?",
+            message = "Mata pelajaran ${state.selectedSubjectName} akan dihapus beserta seluruh jadwalnya " +
+                    "($count jadwal) dan tugas yang terkait. Catatan tetap ada sebagai catatan umum. " +
+                    "Tindakan ini tidak bisa dibatalkan.",
+            onConfirm = {
+                confirmingDeleteSubject = false
+                actions.onDeleteSubject()
+            },
+            onDismiss = { confirmingDeleteSubject = false },
+        )
     }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFF6F6FB, heightDp = 900)
 @Composable
-private fun AddScheduleScreenPreview() {
+private fun FormScheduleScreenPreview() {
     PlanduhTheme {
-        AddScheduleScreen(
-            state = AddScheduleUiState(
+        FormScheduleScreen(
+            state = FormScheduleUiState(
                 subjects = DummyData.subjects.map { SubjectOption(it.id, it.name) },
                 subjectId = 1,
+                isEditing = true,
                 day = DayOfWeek.THURSDAY,
                 start = LocalTime.of(9, 30),
                 end = LocalTime.of(11, 0),
@@ -265,11 +338,15 @@ private fun AddScheduleScreenPreview() {
                 reminderBeforeStart = true,
                 reminderAtEnd = false,
                 frequency = ReminderFrequency.Weekly,
-                conflict = ConflictBannerUi("1 jadwal bentrok pada hari Kamis", "MTK dan MTK berimpitan 09:30–11:00"),
+                conflict = ConflictBannerUi(
+                    "1 jadwal bentrok pada hari Kamis",
+                    "MTK dan MTK berimpitan 09:30–11:00"
+                ),
                 endBeforeStart = false,
                 canSave = true,
+                selectedSubjectName = ""
             ),
-            actions = AddScheduleActions(),
+            actions = FormScheduleActions(),
         )
     }
 }

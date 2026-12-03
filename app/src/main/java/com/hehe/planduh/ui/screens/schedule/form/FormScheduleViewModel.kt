@@ -1,4 +1,4 @@
-package com.hehe.planduh.ui.screens.schedule.add
+package com.hehe.planduh.ui.screens.schedule.form
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -42,37 +42,74 @@ private data class FormInput(
     val newSubjectName: String = "",
 )
 
+/** Edit mode only: has the schedule been read from the database yet? Add mode starts as [Ready]. */
+private enum class LoadStatus { Loading, Ready, Missing }
+
 private const val DRAFT_ID = -1
 private const val MAX_SUBJECT_NAME = 40
 
 private fun cleanSubjectName(raw: String) = raw.trim().replace(Regex("\\s+"), " ")
 
-class AddScheduleViewModel(
+class FormScheduleViewModel(
     private val subjectRepository: SubjectRepository,
     private val scheduleRepository: ScheduleRepository,
     private val periodRepository: PeriodRepository,
+    /** Id of the schedule to edit. Null = the form creates a new schedule. */
+    private val scheduleId: Int? = null,
     private val userId: Int = PlanduhDatabase.DEFAULT_USER_ID,
     private val nowProvider: () -> LocalDateTime = ::deviceNow,
 ) : ViewModel() {
 
     private val form = MutableStateFlow(FormInput())
+    private val loadStatus =
+        MutableStateFlow(if (scheduleId == null) LoadStatus.Ready else LoadStatus.Loading)
     private var saving = false
     private var addingSubjectInProgress = false
 
-    val uiState: StateFlow<AddScheduleUiState> = combine(
+    val uiState: StateFlow<FormScheduleUiState> = combine(
         form,
+        loadStatus,
         subjectRepository.observeInActivePeriod(userId),
         scheduleRepository.observeAll(),
-    ) { input, subjects, schedules ->
-        buildState(input, subjects, schedules)
+    ) { input, status, subjects, schedules ->
+        buildState(input, status, subjects, schedules)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = buildState(FormInput(), emptyList(), emptyList()),
+        initialValue = buildState(FormInput(), loadStatus.value, emptyList(), emptyList()),
     )
 
+    init {
+        if (scheduleId != null) loadExisting(scheduleId)
+    }
+
+    /** Fills the form with the schedule being edited (read once; later edits live in [form]). */
+    private fun loadExisting(id: Int) {
+        viewModelScope.launch {
+            val existing = scheduleRepository.observeAll().first().firstOrNull { it.id == id }
+            if (existing == null) {
+                loadStatus.value = LoadStatus.Missing
+                return@launch
+            }
+            // Only date-ranged schedules can be told apart; Sekali / Mingguan / Bulanan are not stored, so they open as Mingguan.
+            val ranged = existing.startDate != null || existing.endDate != null
+            form.value = FormInput(
+                subjectId = existing.subjectId,
+                day = existing.dayOfWeek,
+                start = existing.startTime,
+                end = existing.endTime,
+                room = existing.room.orEmpty(),
+                frequency = if (ranged) ReminderFrequency.Range else ReminderFrequency.Weekly,
+                rangeStart = existing.startDate,
+                rangeEnd = existing.endDate,
+            )
+            loadStatus.value = LoadStatus.Ready
+        }
+    }
+
     /** Picking a real subject also closes the "new subject" input. */
-    fun selectSubject(id: Int) = form.update { it.copy(subjectId = id, addingSubject = false, newSubjectName = "") }
+    fun selectSubject(id: Int) =
+        form.update { it.copy(subjectId = id, addingSubject = false, newSubjectName = "") }
 
     /** Dropdown entry "+ Tambah mata pelajaran baru": show the name input, and clear the current choice. */
     fun startAddSubject() = form.update { it.copy(subjectId = null, addingSubject = true) }
@@ -96,7 +133,8 @@ class AddScheduleViewModel(
     fun setRangeStart(date: LocalDate) = form.update { it.copy(rangeStart = date) }
     fun setRangeEnd(date: LocalDate) = form.update { it.copy(rangeEnd = date) }
 
-    fun setNewSubjectName(name: String) = form.update { it.copy(newSubjectName = name.take(MAX_SUBJECT_NAME)) }
+    fun setNewSubjectName(name: String) =
+        form.update { it.copy(newSubjectName = name.take(MAX_SUBJECT_NAME)) }
 
     /**
      * Creates the typed subject in the active period (creating a period first if there is none) and selects it.
@@ -111,10 +149,17 @@ class AddScheduleViewModel(
                 val existing = subjectRepository.observeInActivePeriod(userId).first()
                     .firstOrNull { it.name.equals(name, ignoreCase = true) }
                 val subjectId = existing?.id ?: run {
-                    val period = periodRepository.observeActive(userId).first() ?: createDefaultPeriod()
+                    val period =
+                        periodRepository.observeActive(userId).first() ?: createDefaultPeriod()
                     subjectRepository.save(Subject(id = 0, periodId = period.id, name = name))
                 }
-                form.update { it.copy(subjectId = subjectId, addingSubject = false, newSubjectName = "") }
+                form.update {
+                    it.copy(
+                        subjectId = subjectId,
+                        addingSubject = false,
+                        newSubjectName = ""
+                    )
+                }
             } finally {
                 addingSubjectInProgress = false
             }
@@ -152,14 +197,18 @@ class AddScheduleViewModel(
         val end = input.end
         if (end != null && !end.isAfter(start)) return
         val range = rangeOf(input)
-        if (input.frequency == ReminderFrequency.Range && (range == null || range.second.isBefore(range.first))) return
+        if (input.frequency == ReminderFrequency.Range && (range == null || range.second.isBefore(
+                range.first
+            ))
+        ) return
         if (saving) return
         saving = true
         viewModelScope.launch {
             try {
                 scheduleRepository.save(
                     Schedule(
-                        id = 0, // 0 = insert
+                        id = scheduleId
+                            ?: 0, // 0 = insert, an existing id = update (the DAO upserts)
                         subjectId = subjectId,
                         dayOfWeek = input.day,
                         startTime = start,
@@ -176,6 +225,41 @@ class AddScheduleViewModel(
         }
     }
 
+    /** Edit mode: deletes the schedule being edited, then calls [onDeleted]. */
+    fun delete(onDeleted: () -> Unit) {
+        val id = scheduleId ?: return
+        if (saving) return
+        saving = true
+        viewModelScope.launch {
+            try {
+                scheduleRepository.observeAll().first().firstOrNull { it.id == id }
+                    ?.let { scheduleRepository.delete(it) }
+                onDeleted()
+            } finally {
+                saving = false
+            }
+        }
+    }
+
+    /**
+     * Edit mode: deletes the selected subject. The database cascades, so all of its schedules and tasks go too
+     * (its notes stay as general notes). Then calls [onDeleted].
+     */
+    fun deleteSubject(onDeleted: () -> Unit) {
+        val id = form.value.subjectId ?: return
+        if (saving) return
+        saving = true
+        viewModelScope.launch {
+            try {
+                subjectRepository.observeInActivePeriod(userId).first().firstOrNull { it.id == id }
+                    ?.let { subjectRepository.delete(it) }
+                onDeleted()
+            } finally {
+                saving = false
+            }
+        }
+    }
+
     /** from/until dates, only when "Rentang" is chosen and both are filled in. */
     private fun rangeOf(input: FormInput): Pair<LocalDate, LocalDate>? {
         if (input.frequency != ReminderFrequency.Range) return null
@@ -184,9 +268,15 @@ class AddScheduleViewModel(
         return from to to
     }
 
-    private fun buildState(input: FormInput, subjects: List<Subject>, schedules: List<Schedule>): AddScheduleUiState {
+    private fun buildState(
+        input: FormInput,
+        status: LoadStatus,
+        subjects: List<Subject>,
+        schedules: List<Schedule>,
+    ): FormScheduleUiState {
         val subjectById = subjects.associateBy { it.id }
-        val endBeforeStart = input.start != null && input.end != null && !input.end.isAfter(input.start)
+        val endBeforeStart =
+            input.start != null && input.end != null && !input.end.isAfter(input.start)
 
         val isRange = input.frequency == ReminderFrequency.Range
         val range = rangeOf(input)
@@ -194,25 +284,28 @@ class AddScheduleViewModel(
         val rangeMissing = isRange && range == null
 
         // Check the schedule being typed against what already exists that day (and in overlapping dates).
-        val draft = if (input.subjectId != null && input.start != null && !endBeforeStart && !rangeInvalid) {
-            Schedule(
-                id = DRAFT_ID,
-                subjectId = input.subjectId,
-                dayOfWeek = input.day,
-                startTime = input.start,
-                endTime = input.end,
-                startDate = if (isRange) input.rangeStart else null,
-                endDate = if (isRange) input.rangeEnd else null,
-            )
-        } else {
-            null
-        }
-        val existing = schedules.filter { it.subjectId in subjectById && it.dayOfWeek == input.day }
+        val draft =
+            if (input.subjectId != null && input.start != null && !endBeforeStart && !rangeInvalid) {
+                Schedule(
+                    id = DRAFT_ID,
+                    subjectId = input.subjectId,
+                    dayOfWeek = input.day,
+                    startTime = input.start,
+                    endTime = input.end,
+                    startDate = if (isRange) input.rangeStart else null,
+                    endDate = if (isRange) input.rangeEnd else null,
+                )
+            } else {
+                null
+            }
+        // The schedule being edited must not clash with its own old version.
+        val existing =
+            schedules.filter { it.id != scheduleId && it.subjectId in subjectById && it.dayOfWeek == input.day }
         val conflicts = draft
             ?.let { findConflicts(existing + it).filter { c -> c.first.id == DRAFT_ID || c.second.id == DRAFT_ID } }
             .orEmpty()
 
-        return AddScheduleUiState(
+        return FormScheduleUiState(
             subjects = subjects.map { SubjectOption(it.id, it.name) },
             subjectId = input.subjectId,
             day = input.day,
@@ -224,13 +317,19 @@ class AddScheduleViewModel(
             frequency = input.frequency,
             conflict = conflicts.toBannerUi { subjectById.getValue(it).abbreviation() },
             endBeforeStart = endBeforeStart,
-            canSave = input.subjectId != null && input.start != null && !endBeforeStart && !rangeInvalid && !rangeMissing,
+            canSave = status == LoadStatus.Ready && input.subjectId != null && input.start != null &&
+                    !endBeforeStart && !rangeInvalid && !rangeMissing,
             rangeStart = input.rangeStart,
             rangeEnd = input.rangeEnd,
             rangeInvalid = rangeInvalid,
             addingSubject = input.addingSubject,
             newSubjectName = input.newSubjectName,
             canAddSubject = cleanSubjectName(input.newSubjectName).isNotEmpty(),
+            isEditing = scheduleId != null,
+            isLoading = status == LoadStatus.Loading,
+            notFound = status == LoadStatus.Missing,
+            selectedSubjectName = input.subjectId?.let { subjectById[it]?.name },
+            selectedSubjectScheduleCount = schedules.count { it.subjectId == input.subjectId },
         )
     }
 }

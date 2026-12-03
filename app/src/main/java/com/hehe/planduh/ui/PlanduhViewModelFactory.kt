@@ -1,13 +1,15 @@
 package com.hehe.planduh.ui
 
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.hehe.planduh.PlanduhApplication
+import com.hehe.planduh.ui.navigation.PlanduhRoutes
 import com.hehe.planduh.ui.screens.home.HomeViewModel
 import com.hehe.planduh.ui.screens.schedule.ScheduleViewModel
-import com.hehe.planduh.ui.screens.schedule.add.AddScheduleViewModel
+import com.hehe.planduh.ui.screens.schedule.form.FormScheduleViewModel
 
 /** Builds ViewModels that need repositories, using the manual DI in [PlanduhApplication]. */
 object PlanduhViewModelFactory {
@@ -23,10 +25,13 @@ object PlanduhViewModelFactory {
         }
         initializer { ScheduleViewModel(app().subjectRepository, app().scheduleRepository) }
         initializer {
-            AddScheduleViewModel(
+            // The edit route carries the schedule id; the add route has none (null = new schedule).
+            val handle = createSavedStateHandle()
+            FormScheduleViewModel(
                 subjectRepository = app().subjectRepository,
                 scheduleRepository = app().scheduleRepository,
                 periodRepository = app().periodRepository,
+                scheduleId = handle.get<Int>(PlanduhRoutes.ScheduleIdArg),
             )
         }
     }
