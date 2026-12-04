@@ -17,4 +17,12 @@ object PlanduhRoutes {
     const val EditTask = "tasks/edit/{$TaskIdArg}"
 
     fun editTask(taskId: Int) = "tasks/edit/$taskId"
+
+    const val AddNote = "notes/add"
+
+    /** Name of the route argument that holds the id of the note being edited. */
+    const val NoteIdArg = "noteId"
+    const val EditNote = "notes/edit/{$NoteIdArg}"
+
+    fun editNote(noteId: Int) = "notes/edit/$noteId"
 }

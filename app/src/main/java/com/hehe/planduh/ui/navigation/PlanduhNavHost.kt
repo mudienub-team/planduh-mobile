@@ -8,7 +8,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.hehe.planduh.ui.screens.home.HomeRoute
-import com.hehe.planduh.ui.screens.notes.NotesScreen
+import com.hehe.planduh.ui.screens.notes.NotesRoute
+import com.hehe.planduh.ui.screens.notes.form.FormNoteRoute
 import com.hehe.planduh.ui.screens.profile.ProfileScreen
 import com.hehe.planduh.ui.screens.schedule.ScheduleRoute
 import com.hehe.planduh.ui.screens.schedule.form.FormScheduleRoute
@@ -38,7 +39,12 @@ fun PlanduhNavHost(
             route = PlanduhRoutes.EditTask,
             arguments = listOf(navArgument(PlanduhRoutes.TaskIdArg) { type = NavType.IntType }),
         ) { FormTaskRoute() }
-        composable(PlanduhTab.Notes.route) { NotesScreen() }
+        composable(PlanduhTab.Notes.route) { NotesRoute() }
+        composable(PlanduhRoutes.AddNote) { FormNoteRoute() }
+        composable(
+            route = PlanduhRoutes.EditNote,
+            arguments = listOf(navArgument(PlanduhRoutes.NoteIdArg) { type = NavType.IntType }),
+        ) { FormNoteRoute() }
         composable(PlanduhTab.Profile.route) { ProfileScreen() }
     }
 }

@@ -8,6 +8,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.hehe.planduh.PlanduhApplication
 import com.hehe.planduh.ui.navigation.PlanduhRoutes
 import com.hehe.planduh.ui.screens.home.HomeViewModel
+import com.hehe.planduh.ui.screens.notes.NotesViewModel
+import com.hehe.planduh.ui.screens.notes.form.FormNoteViewModel
 import com.hehe.planduh.ui.screens.schedule.ScheduleViewModel
 import com.hehe.planduh.ui.screens.schedule.form.FormScheduleViewModel
 import com.hehe.planduh.ui.screens.tasks.TasksViewModel
@@ -44,6 +46,16 @@ object PlanduhViewModelFactory {
                 taskRepository = app().taskRepository,
                 subjectRepository = app().subjectRepository,
                 taskId = handle.get<Int>(PlanduhRoutes.TaskIdArg),
+            )
+        }
+        initializer { NotesViewModel(app().noteRepository, app().subjectRepository) }
+        initializer {
+            // The edit route carries the note id; the add route has none (null = new note).
+            val handle = createSavedStateHandle()
+            FormNoteViewModel(
+                noteRepository = app().noteRepository,
+                subjectRepository = app().subjectRepository,
+                noteId = handle.get<Int>(PlanduhRoutes.NoteIdArg),
             )
         }
     }
