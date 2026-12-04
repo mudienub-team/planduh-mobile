@@ -57,3 +57,23 @@ fun weekRangeText(start: LocalDate, end: LocalDate): String = when {
     else ->
         "${start.toShortDateText()} ${start.year} – ${end.toShortDateText()} ${end.year}"
 }
+
+/** "Deadline: Besok, 20 Nov · 19:00" / "Deadline: Sen, 23 Nov · 07:00" / "Tanpa deadline". */
+fun taskDeadlineText(now: LocalDateTime, deadline: LocalDateTime?): String {
+    if (deadline == null) return "Tanpa deadline"
+    val date = deadline.toLocalDate()
+    val day = when (ChronoUnit.DAYS.between(now.toLocalDate(), date)) {
+        0L -> "Hari ini"
+        1L -> "Besok"
+        else -> date.dayOfWeek.shortName()
+    }
+    return "Deadline: $day, ${date.toShortDateText()} · ${deadline.toLocalTime().toClockText()}"
+}
+
+/** "Kam 16:00" within the coming week, otherwise "19 Nov 16:00". */
+fun taskPlanText(now: LocalDateTime, planAt: LocalDateTime): String {
+    val date = planAt.toLocalDate()
+    val days = ChronoUnit.DAYS.between(now.toLocalDate(), date)
+    val day = if (days in 0L..6L) date.dayOfWeek.shortName() else date.toShortDateText()
+    return "$day ${planAt.toLocalTime().toClockText()}"
+}

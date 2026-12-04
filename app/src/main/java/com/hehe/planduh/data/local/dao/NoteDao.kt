@@ -24,6 +24,9 @@ interface NoteDao {
     )
     fun search(userId: Int, query: String): Flow<List<NoteEntity>>
 
+    @Query("SELECT * FROM notes WHERE id = :id")
+    suspend fun getById(id: Int): NoteEntity?
+
     @Upsert
     suspend fun upsert(note: NoteEntity): Long
 

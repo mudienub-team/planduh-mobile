@@ -18,6 +18,8 @@ class NoteRepositoryImpl(private val dao: NoteDao) : NoteRepository {
     override fun search(userId: Int, query: String): Flow<List<Note>> =
         dao.search(userId, query).map { list -> list.map { it.toDomain() } }
 
+    override suspend fun getById(id: Int): Note? = dao.getById(id)?.toDomain()
+
     override suspend fun save(note: Note): Int = dao.upsert(note.toEntity()).toInt()
     override suspend fun delete(note: Note) = dao.delete(note.toEntity())
 }

@@ -13,4 +13,8 @@ data class Task(
     val givenDate: LocalDate? = null,
     val deadline: LocalDateTime? = null,
     val status: TaskStatus,
+    /** When the student plans to work on the task ("rencana pengerjaan"). Optional. */
+    val planAt: LocalDateTime? = null,
+    val deadlineReminder: ReminderOffset? = null,
+    val planReminder: ReminderOffset? = null,
 )

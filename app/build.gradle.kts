@@ -69,6 +69,9 @@ dependencies {
     // KomoUI
     implementation(libs.komoui)
 
+    // Markdown (note preview)
+    implementation(libs.mikepenz.markdown.m3)
+
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.room.testing)

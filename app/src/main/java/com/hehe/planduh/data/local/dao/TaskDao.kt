@@ -20,6 +20,9 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE subject_id = :subjectId ORDER BY deadline IS NULL, deadline")
     fun observeBySubject(subjectId: Int): Flow<List<TaskEntity>>
 
+    @Query("SELECT * FROM tasks WHERE id = :taskId")
+    suspend fun getById(taskId: Int): TaskEntity?
+
     @Upsert
     suspend fun upsert(task: TaskEntity): Long
 

@@ -8,11 +8,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.hehe.planduh.ui.screens.home.HomeRoute
-import com.hehe.planduh.ui.screens.notes.NotesScreen
+import com.hehe.planduh.ui.screens.notes.NotesRoute
+import com.hehe.planduh.ui.screens.notes.form.FormNoteRoute
 import com.hehe.planduh.ui.screens.profile.ProfileScreen
 import com.hehe.planduh.ui.screens.schedule.ScheduleRoute
 import com.hehe.planduh.ui.screens.schedule.form.FormScheduleRoute
-import com.hehe.planduh.ui.screens.tasks.TasksScreen
+import com.hehe.planduh.ui.screens.tasks.TasksRoute
+import com.hehe.planduh.ui.screens.tasks.form.FormTaskRoute
 
 @Composable
 fun PlanduhNavHost(
@@ -31,8 +33,18 @@ fun PlanduhNavHost(
             route = PlanduhRoutes.EditSchedule,
             arguments = listOf(navArgument(PlanduhRoutes.ScheduleIdArg) { type = NavType.IntType }),
         ) { FormScheduleRoute() }
-        composable(PlanduhTab.Tasks.route) { TasksScreen() }
-        composable(PlanduhTab.Notes.route) { NotesScreen() }
+        composable(PlanduhTab.Tasks.route) { TasksRoute() }
+        composable(PlanduhRoutes.AddTask) { FormTaskRoute() }
+        composable(
+            route = PlanduhRoutes.EditTask,
+            arguments = listOf(navArgument(PlanduhRoutes.TaskIdArg) { type = NavType.IntType }),
+        ) { FormTaskRoute() }
+        composable(PlanduhTab.Notes.route) { NotesRoute() }
+        composable(PlanduhRoutes.AddNote) { FormNoteRoute() }
+        composable(
+            route = PlanduhRoutes.EditNote,
+            arguments = listOf(navArgument(PlanduhRoutes.NoteIdArg) { type = NavType.IntType }),
+        ) { FormNoteRoute() }
         composable(PlanduhTab.Profile.route) { ProfileScreen() }
     }
 }
