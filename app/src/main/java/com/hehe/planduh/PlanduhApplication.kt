@@ -2,17 +2,20 @@ package com.hehe.planduh
 
 import android.app.Application
 import android.content.pm.ApplicationInfo
+import com.hehe.planduh.data.backup.BackupService
 import com.hehe.planduh.data.dummy.DummySeeder
 import com.hehe.planduh.data.local.PlanduhDatabase
 import com.hehe.planduh.data.repository.NoteRepositoryImpl
 import com.hehe.planduh.data.repository.PeriodRepositoryImpl
 import com.hehe.planduh.data.repository.ScheduleRepositoryImpl
+import com.hehe.planduh.data.repository.SettingsRepositoryImpl
 import com.hehe.planduh.data.repository.SubjectRepositoryImpl
 import com.hehe.planduh.data.repository.TaskRepositoryImpl
 import com.hehe.planduh.data.repository.UserRepositoryImpl
 import com.hehe.planduh.domain.repository.NoteRepository
 import com.hehe.planduh.domain.repository.PeriodRepository
 import com.hehe.planduh.domain.repository.ScheduleRepository
+import com.hehe.planduh.domain.repository.SettingsRepository
 import com.hehe.planduh.domain.repository.SubjectRepository
 import com.hehe.planduh.domain.repository.TaskRepository
 import com.hehe.planduh.domain.repository.UserRepository
@@ -31,6 +34,8 @@ class PlanduhApplication : Application() {
     val scheduleRepository: ScheduleRepository by lazy { ScheduleRepositoryImpl(database.scheduleDao()) }
     val taskRepository: TaskRepository by lazy { TaskRepositoryImpl(database.taskDao()) }
     val noteRepository: NoteRepository by lazy { NoteRepositoryImpl(database.noteDao()) }
+    val settingsRepository: SettingsRepository by lazy { SettingsRepositoryImpl(this) }
+    val backupService: BackupService by lazy { BackupService(this, database) }
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

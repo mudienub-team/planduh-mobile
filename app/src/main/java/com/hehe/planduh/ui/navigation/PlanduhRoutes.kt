@@ -25,4 +25,10 @@ object PlanduhRoutes {
     const val EditNote = "notes/edit/{$NoteIdArg}"
 
     fun editNote(noteId: Int) = "notes/edit/$noteId"
+
+    /** Opened from Profil > Kalender Aktivitas. */
+    const val Calendar = "profile/calendar"
+
+    /** Opened from Profil > Periode Belajar > "Lihat semua periode". */
+    const val Periods = "profile/periods"
 }

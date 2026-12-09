@@ -8,6 +8,7 @@ import com.hehe.planduh.domain.model.ReminderUnit
 import com.hehe.planduh.domain.model.Subject
 import com.hehe.planduh.domain.model.Task
 import com.hehe.planduh.domain.model.TaskStatus
+import com.hehe.planduh.domain.repository.SettingsRepository
 import com.hehe.planduh.domain.repository.SubjectRepository
 import com.hehe.planduh.domain.repository.TaskRepository
 import com.hehe.planduh.ui.screens.schedule.form.SubjectOption
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -32,6 +34,7 @@ private const val MAX_REMINDER_DIGITS = 3
 class FormTaskViewModel(
     private val taskRepository: TaskRepository,
     subjectRepository: SubjectRepository,
+    private val settingsRepository: SettingsRepository,
     /** Id of the task to edit. Null = the form creates a new task. */
     private val taskId: Int? = null,
     userId: Int = PlanduhDatabase.DEFAULT_USER_ID,
@@ -58,7 +61,22 @@ class FormTaskViewModel(
     )
 
     init {
-        if (taskId != null) loadExisting(taskId)
+        if (taskId != null) loadExisting(taskId) else applyDefaultReminders()
+    }
+
+    /** A new task starts with the default reminder offsets from Profil > Pengingat & Alarm (switches stay off). */
+    private fun applyDefaultReminders() {
+        viewModelScope.launch {
+            val settings = settingsRepository.settings.first()
+            form.update {
+                it.copy(
+                    deadlineReminderAmount = settings.defaultDeadlineReminder.amount.toString(),
+                    deadlineReminderUnit = settings.defaultDeadlineReminder.unit,
+                    planReminderAmount = settings.defaultPlanReminder.amount.toString(),
+                    planReminderUnit = settings.defaultPlanReminder.unit,
+                )
+            }
+        }
     }
 
     /** Fills the form with the task being edited (read once; later edits live in [form]). */

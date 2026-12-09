@@ -32,6 +32,8 @@ fun buildScheduleUiState(
     weekOffset: Int,
     subjects: List<Subject>,
     schedules: List<Schedule>,
+    /** Turn off to hide the clash highlights and the banner (Profil > Deteksi Bentrok Jadwal). */
+    detectConflicts: Boolean = true,
 ): ScheduleUiState {
     val today = now.toLocalDate()
     val weekStart = today.startOfWeek().plusWeeks(weekOffset.toLong())
@@ -42,7 +44,7 @@ fun buildScheduleUiState(
         it.subjectId in subjectById && it.isActiveOn(weekStart.plusDays((it.dayOfWeek.value - 1).toLong()))
     }
 
-    val conflicts = findConflicts(items)
+    val conflicts = if (detectConflicts) findConflicts(items) else emptyList()
     val conflictIds = conflicts.flatMap { listOf(it.first.id, it.second.id) }.toSet()
 
     // Monday to Friday always; extend to Saturday / Sunday only when something is scheduled there.

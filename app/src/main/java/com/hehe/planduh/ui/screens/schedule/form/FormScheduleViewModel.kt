@@ -9,6 +9,7 @@ import com.hehe.planduh.domain.model.Schedule
 import com.hehe.planduh.domain.model.Subject
 import com.hehe.planduh.domain.repository.PeriodRepository
 import com.hehe.planduh.domain.repository.ScheduleRepository
+import com.hehe.planduh.domain.repository.SettingsRepository
 import com.hehe.planduh.domain.repository.SubjectRepository
 import com.hehe.planduh.ui.format.abbreviation
 import com.hehe.planduh.ui.screens.schedule.toBannerUi
@@ -54,6 +55,7 @@ class FormScheduleViewModel(
     private val subjectRepository: SubjectRepository,
     private val scheduleRepository: ScheduleRepository,
     private val periodRepository: PeriodRepository,
+    settingsRepository: SettingsRepository,
     /** Id of the schedule to edit. Null = the form creates a new schedule. */
     private val scheduleId: Int? = null,
     private val userId: Int = PlanduhDatabase.DEFAULT_USER_ID,
@@ -71,12 +73,13 @@ class FormScheduleViewModel(
         loadStatus,
         subjectRepository.observeInActivePeriod(userId),
         scheduleRepository.observeAll(),
-    ) { input, status, subjects, schedules ->
-        buildState(input, status, subjects, schedules)
+        settingsRepository.settings,
+    ) { input, status, subjects, schedules, settings ->
+        buildState(input, status, subjects, schedules, settings.conflictDetectionEnabled)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = buildState(FormInput(), loadStatus.value, emptyList(), emptyList()),
+        initialValue = buildState(FormInput(), loadStatus.value, emptyList(), emptyList(), detectConflicts = true),
     )
 
     init {
@@ -273,6 +276,7 @@ class FormScheduleViewModel(
         status: LoadStatus,
         subjects: List<Subject>,
         schedules: List<Schedule>,
+        detectConflicts: Boolean,
     ): FormScheduleUiState {
         val subjectById = subjects.associateBy { it.id }
         val endBeforeStart =
@@ -302,6 +306,7 @@ class FormScheduleViewModel(
         val existing =
             schedules.filter { it.id != scheduleId && it.subjectId in subjectById && it.dayOfWeek == input.day }
         val conflicts = draft
+            ?.takeIf { detectConflicts }
             ?.let { findConflicts(existing + it).filter { c -> c.first.id == DRAFT_ID || c.second.id == DRAFT_ID } }
             .orEmpty()
 

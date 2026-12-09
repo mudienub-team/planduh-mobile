@@ -7,9 +7,11 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.hehe.planduh.PlanduhApplication
 import com.hehe.planduh.ui.navigation.PlanduhRoutes
+import com.hehe.planduh.ui.screens.calendar.CalendarViewModel
 import com.hehe.planduh.ui.screens.home.HomeViewModel
 import com.hehe.planduh.ui.screens.notes.NotesViewModel
 import com.hehe.planduh.ui.screens.notes.form.FormNoteViewModel
+import com.hehe.planduh.ui.screens.profile.ProfileViewModel
 import com.hehe.planduh.ui.screens.schedule.ScheduleViewModel
 import com.hehe.planduh.ui.screens.schedule.form.FormScheduleViewModel
 import com.hehe.planduh.ui.screens.tasks.TasksViewModel
@@ -27,7 +29,7 @@ object PlanduhViewModelFactory {
                 taskRepository = app().taskRepository,
             )
         }
-        initializer { ScheduleViewModel(app().subjectRepository, app().scheduleRepository) }
+        initializer { ScheduleViewModel(app().subjectRepository, app().scheduleRepository, app().settingsRepository) }
         initializer {
             // The edit route carries the schedule id; the add route has none (null = new schedule).
             val handle = createSavedStateHandle()
@@ -35,6 +37,7 @@ object PlanduhViewModelFactory {
                 subjectRepository = app().subjectRepository,
                 scheduleRepository = app().scheduleRepository,
                 periodRepository = app().periodRepository,
+                settingsRepository = app().settingsRepository,
                 scheduleId = handle.get<Int>(PlanduhRoutes.ScheduleIdArg),
             )
         }
@@ -45,6 +48,7 @@ object PlanduhViewModelFactory {
             FormTaskViewModel(
                 taskRepository = app().taskRepository,
                 subjectRepository = app().subjectRepository,
+                settingsRepository = app().settingsRepository,
                 taskId = handle.get<Int>(PlanduhRoutes.TaskIdArg),
             )
         }
@@ -56,6 +60,24 @@ object PlanduhViewModelFactory {
                 noteRepository = app().noteRepository,
                 subjectRepository = app().subjectRepository,
                 noteId = handle.get<Int>(PlanduhRoutes.NoteIdArg),
+            )
+        }
+        initializer {
+            ProfileViewModel(
+                userRepository = app().userRepository,
+                periodRepository = app().periodRepository,
+                subjectRepository = app().subjectRepository,
+                scheduleRepository = app().scheduleRepository,
+                taskRepository = app().taskRepository,
+                settingsRepository = app().settingsRepository,
+                backupService = app().backupService,
+            )
+        }
+        initializer {
+            CalendarViewModel(
+                subjectRepository = app().subjectRepository,
+                scheduleRepository = app().scheduleRepository,
+                taskRepository = app().taskRepository,
             )
         }
     }
