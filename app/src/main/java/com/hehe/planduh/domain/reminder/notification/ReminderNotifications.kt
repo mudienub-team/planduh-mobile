@@ -17,6 +17,7 @@ import com.hehe.planduh.R
 import com.hehe.planduh.domain.reminder.alarm.AlarmService
 import com.hehe.planduh.domain.reminder.model.ReminderRequest
 import com.hehe.planduh.domain.reminder.scheduler.ReminderIntents
+import com.hehe.planduh.domain.reminder.service.alarmSettings
 import com.hehe.planduh.ui.screens.alarm.AlarmActivity
 /** Notification channels and the notifications themselves (normal reminder and ringing alarm). */
 object ReminderNotifications {

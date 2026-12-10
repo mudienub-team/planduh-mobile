@@ -8,6 +8,8 @@ import com.hehe.planduh.domain.schedule.model.Schedule
 import com.hehe.planduh.domain.schedule.model.effectiveEnd
 import com.hehe.planduh.domain.schedule.model.isActiveOn
 import com.hehe.planduh.domain.subject.model.Subject
+import com.hehe.planduh.domain.task.logic.deadlineReminderAt
+import com.hehe.planduh.domain.task.logic.planReminderAt
 import com.hehe.planduh.domain.task.model.Task
 import com.hehe.planduh.domain.task.model.TaskStatus
 import java.time.LocalDateTime

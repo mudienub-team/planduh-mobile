@@ -44,7 +44,7 @@ abstract class PlanduhDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "planduh.db"
-        /** Id of the first account of a fresh install. Only the debug DummySeeder relies on it. */
+        /** Id of the first account of a fresh install. Default userId of the ViewModels. */
         const val DEFAULT_USER_ID = 1
 
         /** v2: a schedule can be limited to a date range (the "Rentang" option of the add form). */
