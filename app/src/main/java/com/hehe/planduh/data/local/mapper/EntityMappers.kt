@@ -5,14 +5,13 @@ import com.hehe.planduh.data.local.entity.PeriodEntity
 import com.hehe.planduh.data.local.entity.ScheduleEntity
 import com.hehe.planduh.data.local.entity.SubjectEntity
 import com.hehe.planduh.data.local.entity.TaskEntity
-import com.hehe.planduh.domain.model.Note
-import com.hehe.planduh.domain.model.Period
-import com.hehe.planduh.domain.model.ReminderOffset
-import com.hehe.planduh.domain.model.ReminderUnit
-import com.hehe.planduh.domain.model.Schedule
-import com.hehe.planduh.domain.model.Subject
-import com.hehe.planduh.domain.model.Task
-
+import com.hehe.planduh.domain.note.model.Note
+import com.hehe.planduh.domain.period.model.Period
+import com.hehe.planduh.domain.reminder.model.ReminderOffset
+import com.hehe.planduh.domain.reminder.model.ReminderUnit
+import com.hehe.planduh.domain.schedule.model.Schedule
+import com.hehe.planduh.domain.subject.model.Subject
+import com.hehe.planduh.domain.task.model.Task
 fun PeriodEntity.toDomain() = Period(id, userId, name, academicYear, semester, isActive)
 fun Period.toEntity() = PeriodEntity(id, userId, name, academicYear, semester, isActive)
 

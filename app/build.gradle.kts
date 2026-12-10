@@ -25,6 +25,21 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Two environments. dev = daily development (dummy account + sample data are seeded, installs next to the real app).
+    // prod = the real app (nothing is seeded). Build variants: devDebug, devRelease, prodDebug, prodRelease.
+    // Environment-specific code lives in src/dev and src/prod; src/main must not depend on which one is built.
+    flavorDimensions += "env"
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+        }
+        create("prod") {
+            dimension = "env"
+        }
+    }
+
     buildTypes {
         release {
             optimization {

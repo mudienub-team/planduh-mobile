@@ -3,8 +3,8 @@ package com.hehe.planduh.data.repository
 import com.hehe.planduh.data.local.dao.SubjectDao
 import com.hehe.planduh.data.local.mapper.toDomain
 import com.hehe.planduh.data.local.mapper.toEntity
-import com.hehe.planduh.domain.model.Subject
-import com.hehe.planduh.domain.repository.SubjectRepository
+import com.hehe.planduh.domain.subject.model.Subject
+import com.hehe.planduh.domain.subject.repository.SubjectRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

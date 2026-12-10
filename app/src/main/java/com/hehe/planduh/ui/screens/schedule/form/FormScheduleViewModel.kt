@@ -3,17 +3,21 @@ package com.hehe.planduh.ui.screens.schedule.form
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hehe.planduh.data.local.PlanduhDatabase
-import com.hehe.planduh.domain.logic.findConflicts
-import com.hehe.planduh.domain.model.Period
-import com.hehe.planduh.domain.model.Schedule
-import com.hehe.planduh.domain.model.Subject
-import com.hehe.planduh.domain.repository.PeriodRepository
-import com.hehe.planduh.domain.repository.ScheduleRepository
-import com.hehe.planduh.domain.repository.SettingsRepository
-import com.hehe.planduh.domain.repository.SubjectRepository
+import com.hehe.planduh.domain.period.model.Period
+import com.hehe.planduh.domain.period.repository.PeriodRepository
+import com.hehe.planduh.domain.schedule.logic.findConflicts
+import com.hehe.planduh.domain.schedule.model.Schedule
+import com.hehe.planduh.domain.schedule.repository.ScheduleRepository
+import com.hehe.planduh.domain.settings.repository.SettingsRepository
+import com.hehe.planduh.domain.subject.model.Subject
+import com.hehe.planduh.domain.subject.repository.SubjectRepository
 import com.hehe.planduh.ui.format.abbreviation
 import com.hehe.planduh.ui.screens.schedule.toBannerUi
 import com.hehe.planduh.util.deviceNow
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,10 +26,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
 
 /** What the user has typed so far. */
 private data class FormInput(

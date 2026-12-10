@@ -1,12 +1,12 @@
 package com.hehe.planduh.ui.screens.calendar
 
-import com.hehe.planduh.domain.logic.deadlineReminderAt
-import com.hehe.planduh.domain.logic.planReminderAt
-import com.hehe.planduh.domain.model.Schedule
-import com.hehe.planduh.domain.model.Subject
-import com.hehe.planduh.domain.model.Task
-import com.hehe.planduh.domain.model.TaskStatus
-import com.hehe.planduh.domain.model.isActiveOn
+import com.hehe.planduh.domain.schedule.model.Schedule
+import com.hehe.planduh.domain.schedule.model.isActiveOn
+import com.hehe.planduh.domain.subject.model.Subject
+import com.hehe.planduh.domain.task.logic.deadlineReminderAt
+import com.hehe.planduh.domain.task.logic.planReminderAt
+import com.hehe.planduh.domain.task.model.Task
+import com.hehe.planduh.domain.task.model.TaskStatus
 import com.hehe.planduh.ui.format.displayName
 import com.hehe.planduh.ui.format.timeRangeText
 import com.hehe.planduh.ui.format.toClockText

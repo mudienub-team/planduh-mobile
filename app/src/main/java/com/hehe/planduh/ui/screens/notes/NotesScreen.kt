@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hehe.planduh.ui.PlanduhViewModelFactory
 import com.hehe.planduh.ui.components.atoms.PlanduhChip
 import com.hehe.planduh.ui.components.atoms.PlanduhFab
+import com.hehe.planduh.ui.components.molecules.EmptyState
 import com.hehe.planduh.ui.components.molecules.NoteCard
 import com.hehe.planduh.ui.components.molecules.PlanduhSearchField
 import com.hehe.planduh.ui.navigation.LocalNavController
@@ -117,15 +120,23 @@ fun NotesScreen(
 
             if (state.notes.isEmpty()) {
                 item(span = StaggeredGridItemSpan.FullLine) {
-                    Text(
-                        if (state.query.isBlank()) "Belum ada catatan" else "Catatan tidak ditemukan",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = PlanduhColors.TextSecondary,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                    )
+                    if (state.query.isBlank()) {
+                        EmptyState(
+                            title = "Belum ada catatan",
+                            message = "Catat materi kuliah, ide, atau hal penting lainnya di sini.",
+                            icon = Icons.Outlined.Edit,
+                            actionLabel = "Buat catatan pertama",
+                            onActionClick = onAddClick,
+                            modifier = Modifier.padding(top = 16.dp),
+                        )
+                    } else {
+                        EmptyState(
+                            title = "Catatan tidak ditemukan",
+                            message = "Tidak ada hasil untuk \"${state.query}\". Coba kata kunci lain.",
+                            icon = Icons.Outlined.Search,
+                            modifier = Modifier.padding(top = 16.dp),
+                        )
+                    }
                 }
             } else {
                 items(state.notes, key = { it.id }) { note ->

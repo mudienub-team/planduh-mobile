@@ -2,8 +2,8 @@ package com.hehe.planduh.data.repository
 
 import com.hehe.planduh.data.local.dao.UserDao
 import com.hehe.planduh.data.local.entity.UserEntity
-import com.hehe.planduh.domain.model.User
-import com.hehe.planduh.domain.repository.UserRepository
+import com.hehe.planduh.domain.user.model.User
+import com.hehe.planduh.domain.user.repository.UserRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

@@ -2,9 +2,9 @@ package com.hehe.planduh.ui.screens.account
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.hehe.planduh.domain.logic.MAX_USERNAME_LENGTH
-import com.hehe.planduh.domain.logic.cleanUsername
-import com.hehe.planduh.domain.repository.UserRepository
+import com.hehe.planduh.domain.user.logic.MAX_USERNAME_LENGTH
+import com.hehe.planduh.domain.user.logic.cleanUsername
+import com.hehe.planduh.domain.user.repository.UserRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted

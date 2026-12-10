@@ -14,8 +14,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hehe.planduh.data.dummy.DummyData
+import com.hehe.planduh.domain.reminder.notification.NotificationStatus
 import com.hehe.planduh.ui.PlanduhViewModelFactory
 import com.hehe.planduh.ui.components.atoms.PlanduhChip
 import com.hehe.planduh.ui.components.molecules.ConfirmDeleteDialog
@@ -34,13 +35,12 @@ import com.hehe.planduh.ui.components.molecules.PlanduhDateField
 import com.hehe.planduh.ui.components.molecules.PlanduhField
 import com.hehe.planduh.ui.components.molecules.PlanduhTimeField
 import com.hehe.planduh.ui.components.organisms.PlanduhTopBar
-import com.hehe.planduh.ui.notifications.NotificationStatusBanner
-import com.hehe.planduh.ui.notifications.rememberNotificationStatus
-import com.hehe.planduh.reminder.NotificationStatus
 import com.hehe.planduh.ui.components.organisms.ReminderCard
 import com.hehe.planduh.ui.format.shortName
 import com.hehe.planduh.ui.navigation.LocalNavController
 import com.hehe.planduh.ui.navigation.navBack
+import com.hehe.planduh.ui.notifications.NotificationStatusBanner
+import com.hehe.planduh.ui.notifications.rememberNotificationStatus
 import com.hehe.planduh.ui.screens.schedule.ConflictBannerUi
 import com.hehe.planduh.ui.theme.PlanduhColors
 import com.hehe.planduh.ui.theme.PlanduhTheme

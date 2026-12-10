@@ -2,11 +2,11 @@ package com.hehe.planduh.ui.screens.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.hehe.planduh.domain.logic.MAX_USERNAME_LENGTH
-import com.hehe.planduh.domain.logic.cleanUsername
-import com.hehe.planduh.domain.model.User
-import com.hehe.planduh.domain.repository.SessionRepository
-import com.hehe.planduh.domain.repository.UserRepository
+import com.hehe.planduh.domain.user.logic.MAX_USERNAME_LENGTH
+import com.hehe.planduh.domain.user.logic.cleanUsername
+import com.hehe.planduh.domain.user.model.User
+import com.hehe.planduh.domain.user.repository.SessionRepository
+import com.hehe.planduh.domain.user.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

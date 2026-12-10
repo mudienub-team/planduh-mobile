@@ -3,12 +3,13 @@ package com.hehe.planduh.ui.screens.notes.form
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hehe.planduh.data.local.PlanduhDatabase
-import com.hehe.planduh.domain.model.Note
-import com.hehe.planduh.domain.model.Subject
-import com.hehe.planduh.domain.repository.NoteRepository
-import com.hehe.planduh.domain.repository.SubjectRepository
+import com.hehe.planduh.domain.note.model.Note
+import com.hehe.planduh.domain.note.repository.NoteRepository
+import com.hehe.planduh.domain.subject.model.Subject
+import com.hehe.planduh.domain.subject.repository.SubjectRepository
 import com.hehe.planduh.ui.screens.schedule.form.SubjectOption
 import com.hehe.planduh.util.deviceNow
+import java.time.LocalDateTime
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +21,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.time.LocalDateTime
 
 /** Edit mode only: has the note been read from the database yet? Add mode starts as [Ready]. */
 private enum class LoadStatus { Loading, Ready, Missing }

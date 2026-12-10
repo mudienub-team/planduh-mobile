@@ -1,18 +1,17 @@
 package com.hehe.planduh.data.dummy
 
-import com.hehe.planduh.domain.model.Period
-import com.hehe.planduh.domain.model.Schedule
-import com.hehe.planduh.domain.model.Subject
-import com.hehe.planduh.domain.model.Task
-import com.hehe.planduh.domain.model.TaskStatus
+import com.hehe.planduh.domain.period.model.Period
+import com.hehe.planduh.domain.schedule.model.Schedule
+import com.hehe.planduh.domain.subject.model.Subject
+import com.hehe.planduh.domain.task.model.Task
+import com.hehe.planduh.domain.task.model.TaskStatus
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.LocalTime
 
 /**
- * Sample data. At runtime it is only the source for [DummySeeder], which copies it into Room;
- * the screens read from the database, never from this object.
- * [now] and [tasks] are only used by @Preview functions.
+ * Sample data. The screens read from the database, never from this object. It is used by @Preview functions,
+ * and in the dev flavor by DataSeeder (src/dev), which copies it into Room. The prod flavor seeds nothing.
  */
 object DummyData {
     /** Fixed moment for previews only (Thursday, 19 November 2026 09:05). The app uses the device clock. */

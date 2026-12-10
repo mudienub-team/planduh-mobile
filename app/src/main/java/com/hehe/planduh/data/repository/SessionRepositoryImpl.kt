@@ -1,7 +1,7 @@
 package com.hehe.planduh.data.repository
 
 import android.content.Context
-import com.hehe.planduh.domain.repository.SessionRepository
+import com.hehe.planduh.domain.user.repository.SessionRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

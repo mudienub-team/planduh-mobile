@@ -1,6 +1,6 @@
 package com.hehe.planduh.ui.screens.tasks.form
 
-import com.hehe.planduh.domain.model.ReminderUnit
+import com.hehe.planduh.domain.reminder.model.ReminderUnit
 import com.hehe.planduh.ui.screens.schedule.form.SubjectOption
 import java.time.LocalDate
 import java.time.LocalTime

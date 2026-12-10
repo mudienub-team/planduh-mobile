@@ -5,7 +5,7 @@ import androidx.room.Delete
 import androidx.room.Query
 import androidx.room.Upsert
 import com.hehe.planduh.data.local.entity.TaskEntity
-import com.hehe.planduh.domain.model.TaskStatus
+import com.hehe.planduh.domain.task.model.TaskStatus
 import kotlinx.coroutines.flow.Flow
 
 @Dao

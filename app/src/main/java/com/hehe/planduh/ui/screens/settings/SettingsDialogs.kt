@@ -12,8 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
-import com.hehe.planduh.domain.logic.MAX_USERNAME_LENGTH
-import com.hehe.planduh.domain.logic.cleanUsername
+import com.hehe.planduh.domain.user.logic.MAX_USERNAME_LENGTH
+import com.hehe.planduh.domain.user.logic.cleanUsername
 import com.hehe.planduh.ui.theme.PlanduhColors
 import com.komoui.components.Button
 import com.komoui.components.ButtonSize

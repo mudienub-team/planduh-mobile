@@ -1,13 +1,13 @@
 package com.hehe.planduh
 
-import com.hehe.planduh.domain.logic.academicYearOf
-import com.hehe.planduh.domain.logic.currentAcademicStartYear
-import com.hehe.planduh.domain.logic.currentSemester
-import com.hehe.planduh.domain.logic.isValidStartYear
-import com.hehe.planduh.domain.logic.periodName
-import com.hehe.planduh.domain.model.AppSettings
-import com.hehe.planduh.domain.model.Period
-import com.hehe.planduh.domain.model.Subject
+import com.hehe.planduh.domain.period.logic.academicYearOf
+import com.hehe.planduh.domain.period.logic.currentAcademicStartYear
+import com.hehe.planduh.domain.period.logic.currentSemester
+import com.hehe.planduh.domain.period.logic.isValidStartYear
+import com.hehe.planduh.domain.period.logic.periodName
+import com.hehe.planduh.domain.period.model.Period
+import com.hehe.planduh.domain.settings.model.AppSettings
+import com.hehe.planduh.domain.subject.model.Subject
 import com.hehe.planduh.ui.screens.profile.buildProfileUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

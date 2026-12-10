@@ -1,11 +1,10 @@
 package com.hehe.planduh.ui.screens.profile
 
-import com.hehe.planduh.domain.model.AppSettings
-import com.hehe.planduh.domain.model.Period
-import com.hehe.planduh.domain.model.Schedule
-import com.hehe.planduh.domain.model.Subject
-import com.hehe.planduh.domain.model.Task
-
+import com.hehe.planduh.domain.period.model.Period
+import com.hehe.planduh.domain.schedule.model.Schedule
+import com.hehe.planduh.domain.settings.model.AppSettings
+import com.hehe.planduh.domain.subject.model.Subject
+import com.hehe.planduh.domain.task.model.Task
 /**
  * Maps domain models to the Profil state.
  *

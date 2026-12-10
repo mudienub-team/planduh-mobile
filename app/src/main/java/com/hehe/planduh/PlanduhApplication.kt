@@ -1,10 +1,9 @@
 package com.hehe.planduh
 
 import android.app.Application
-import android.content.pm.ApplicationInfo
 import com.hehe.planduh.data.backup.BackupService
-import com.hehe.planduh.data.dummy.DummySeeder
 import com.hehe.planduh.data.local.PlanduhDatabase
+import com.hehe.planduh.data.seed.DataSeeder
 import com.hehe.planduh.data.repository.NoteRepositoryImpl
 import com.hehe.planduh.data.repository.PeriodRepositoryImpl
 import com.hehe.planduh.data.repository.ScheduleRepositoryImpl
@@ -13,21 +12,20 @@ import com.hehe.planduh.data.repository.SettingsRepositoryImpl
 import com.hehe.planduh.data.repository.SubjectRepositoryImpl
 import com.hehe.planduh.data.repository.TaskRepositoryImpl
 import com.hehe.planduh.data.repository.UserRepositoryImpl
-import com.hehe.planduh.domain.repository.NoteRepository
-import com.hehe.planduh.domain.repository.PeriodRepository
-import com.hehe.planduh.domain.repository.ScheduleRepository
-import com.hehe.planduh.domain.repository.SessionRepository
-import com.hehe.planduh.domain.repository.SettingsRepository
-import com.hehe.planduh.domain.repository.SubjectRepository
-import com.hehe.planduh.domain.repository.TaskRepository
-import com.hehe.planduh.domain.repository.UserRepository
-import com.hehe.planduh.reminder.ReminderNotifications
-import com.hehe.planduh.reminder.ReminderScheduler
-import com.hehe.planduh.reminder.ReminderService
+import com.hehe.planduh.domain.note.repository.NoteRepository
+import com.hehe.planduh.domain.period.repository.PeriodRepository
+import com.hehe.planduh.domain.reminder.notification.ReminderNotifications
+import com.hehe.planduh.domain.reminder.scheduler.ReminderScheduler
+import com.hehe.planduh.domain.reminder.service.ReminderService
+import com.hehe.planduh.domain.schedule.repository.ScheduleRepository
+import com.hehe.planduh.domain.settings.repository.SettingsRepository
+import com.hehe.planduh.domain.subject.repository.SubjectRepository
+import com.hehe.planduh.domain.task.repository.TaskRepository
+import com.hehe.planduh.domain.user.repository.SessionRepository
+import com.hehe.planduh.domain.user.repository.UserRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class PlanduhApplication : Application() {
@@ -67,19 +65,15 @@ class PlanduhApplication : Application() {
         super.onCreate()
         ReminderNotifications.createChannels(this)
         reminderService.start(appScope)
-        // TEMPORARY: copy the dummy data into Room in debug builds only (see DummySeeder).
-        // A fresh install has no account yet, so wait until the first one (id 1) is created from the account selector.
-        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
-            appScope.launch {
-                userRepository.observeAll().first { users -> users.any { it.id == PlanduhDatabase.DEFAULT_USER_ID } }
-                DummySeeder.seedIfEmpty(
-                    userId = PlanduhDatabase.DEFAULT_USER_ID,
-                    periods = periodRepository,
-                    subjects = subjectRepository,
-                    schedules = scheduleRepository,
-                    tasks = taskRepository,
-                )
-            }
+        // dev: creates a dummy account + sample data. prod: does nothing (see DataSeeder in src/dev and src/prod).
+        appScope.launch {
+            DataSeeder.seed(
+                users = userRepository,
+                periods = periodRepository,
+                subjects = subjectRepository,
+                schedules = scheduleRepository,
+                tasks = taskRepository,
+            )
         }
     }
 

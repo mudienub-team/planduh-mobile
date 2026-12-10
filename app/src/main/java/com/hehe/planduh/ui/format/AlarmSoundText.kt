@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
-import com.hehe.planduh.domain.model.AlarmSound
+import com.hehe.planduh.domain.settings.model.AlarmSound
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

@@ -3,8 +3,8 @@ package com.hehe.planduh.ui.screens.notes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hehe.planduh.data.local.PlanduhDatabase
-import com.hehe.planduh.domain.repository.NoteRepository
-import com.hehe.planduh.domain.repository.SubjectRepository
+import com.hehe.planduh.domain.note.repository.NoteRepository
+import com.hehe.planduh.domain.subject.repository.SubjectRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

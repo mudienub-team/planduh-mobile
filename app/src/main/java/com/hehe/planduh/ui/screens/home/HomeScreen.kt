@@ -18,8 +18,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hehe.planduh.data.dummy.DummyData
-import com.hehe.planduh.reminder.NotificationStatus
+import com.hehe.planduh.domain.reminder.notification.NotificationStatus
 import com.hehe.planduh.ui.PlanduhViewModelFactory
+import com.hehe.planduh.ui.components.molecules.EmptyState
 import com.hehe.planduh.ui.components.molecules.ScheduleItem
 import com.hehe.planduh.ui.components.molecules.SectionHeader
 import com.hehe.planduh.ui.components.molecules.TaskItem
@@ -92,10 +93,11 @@ fun HomeScreen(
                 }
             }
             if (state.schedules.isEmpty()) {
-                Text(
-                    "Tidak ada jadwal hari ini",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = PlanduhColors.TextSecondary,
+                EmptyState(
+                    title = "Tidak ada jadwal hari ini",
+                    message = "Waktunya santai atau kerjakan tugas yang tertunda.",
+                    actionLabel = "Lihat jadwal mingguan",
+                    onActionClick = { nav?.navTo(PlanduhTab.Schedule) },
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

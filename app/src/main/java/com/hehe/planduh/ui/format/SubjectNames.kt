@@ -1,7 +1,6 @@
 package com.hehe.planduh.ui.format
 
-import com.hehe.planduh.domain.model.Subject
-
+import com.hehe.planduh.domain.subject.model.Subject
 private val KNOWN = mapOf(
     "matematika" to "MTK",
     "informatika" to "Info",
