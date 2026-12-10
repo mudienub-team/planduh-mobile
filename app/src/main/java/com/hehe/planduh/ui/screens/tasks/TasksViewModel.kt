@@ -3,7 +3,9 @@ package com.hehe.planduh.ui.screens.tasks
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hehe.planduh.data.local.PlanduhDatabase
+import com.hehe.planduh.domain.subject.model.Subject
 import com.hehe.planduh.domain.subject.repository.SubjectRepository
+import com.hehe.planduh.domain.task.model.Task
 import com.hehe.planduh.domain.task.model.TaskStatus
 import com.hehe.planduh.domain.task.repository.TaskRepository
 import com.hehe.planduh.util.deviceMinuteTicker
@@ -24,15 +26,28 @@ class TasksViewModel(
 ) : ViewModel() {
 
     private val filter = MutableStateFlow(TaskFilter.All)
+    private val query = MutableStateFlow("")
+    private val subjectId = MutableStateFlow<Int?>(null)
 
-    // Rebuilt when tasks, subjects or the filter change, and at the start of every minute ("Besok" -> "Hari ini").
+    // Rebuilt when tasks, subjects, a filter or the search text change, and at the start of every minute
+    // ("Besok" -> "Hari ini").
     val uiState: StateFlow<TasksUiState> = combine(
         taskRepository.observeAll(),
         subjectRepository.observeInActivePeriod(userId),
         filter,
+        query,
+        subjectId,
         deviceMinuteTicker(nowProvider),
-    ) { tasks, subjects, filter, now ->
-        buildTasksUiState(now, tasks, subjects, filter)
+    ) { values ->
+        @Suppress("UNCHECKED_CAST")
+        buildTasksUiState(
+            now = values[5] as LocalDateTime,
+            tasks = values[0] as List<Task>,
+            subjects = values[1] as List<Subject>,
+            filter = values[2] as TaskFilter,
+            query = values[3] as String,
+            subjectId = values[4] as Int?,
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -41,6 +56,15 @@ class TasksViewModel(
 
     fun selectFilter(value: TaskFilter) {
         filter.value = value
+    }
+
+    fun setQuery(value: String) {
+        query.value = value
+    }
+
+    /** Filters by one subject; null shows every subject. */
+    fun selectSubject(value: Int?) {
+        subjectId.value = value
     }
 
     /** Checks or unchecks a task. The list updates by itself because it observes the database. */

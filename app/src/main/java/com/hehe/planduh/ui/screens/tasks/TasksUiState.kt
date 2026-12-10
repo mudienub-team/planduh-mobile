@@ -15,6 +15,7 @@ enum class TaskFilter(val label: String) {
 data class TaskUi(
     val id: Int,
     val title: String,
+    val subjectId: Int,
     val subjectName: String,
     val color: SubjectColor,
     /** "Deadline: Besok, 20 Nov · 19:00" */
@@ -26,19 +27,42 @@ data class TaskUi(
     val hasReminder: Boolean,
 )
 
-/** State of the Tugas screen. The three counters and the visible list are derived from [tasks]. */
+/** One chip of the per-subject filter row. A null [subjectId] is the "Semua pelajaran" chip. */
+@Immutable
+data class SubjectFilterUi(val subjectId: Int?, val label: String)
+
+/**
+ * State of the Tugas screen. The three counters always cover every task; [visibleTasks] applies the status filter,
+ * the subject filter and the search text on top of [tasks].
+ */
 data class TasksUiState(
     val tasks: List<TaskUi>,
     val filter: TaskFilter = TaskFilter.All,
+    val query: String = "",
+    /** Selected subject, or null for all subjects. */
+    val subjectId: Int? = null,
+    val subjectFilters: List<SubjectFilterUi> = listOf(SubjectFilterUi(null, "Semua pelajaran")),
 ) {
     val activeCount: Int get() = tasks.count { !it.isDone }
     val todayCount: Int get() = tasks.count { !it.isDone && it.isDueToday }
     val doneCount: Int get() = tasks.count { it.isDone }
 
+    /** True when the search text, the subject filter or the status filter narrows the list. */
+    val isFiltering: Boolean
+        get() = query.isNotBlank() || subjectId != null || filter != TaskFilter.All
+
     val visibleTasks: List<TaskUi>
-        get() = when (filter) {
-            TaskFilter.All -> tasks
-            TaskFilter.NotDone -> tasks.filter { !it.isDone }
-            TaskFilter.Done -> tasks.filter { it.isDone }
+        get() {
+            val needle = query.trim()
+            return tasks.filter { task ->
+                val matchesStatus = when (filter) {
+                    TaskFilter.All -> true
+                    TaskFilter.NotDone -> !task.isDone
+                    TaskFilter.Done -> task.isDone
+                }
+                val matchesSubject = subjectId == null || task.subjectId == subjectId
+                val matchesQuery = needle.isEmpty() || task.title.contains(needle, ignoreCase = true)
+                matchesStatus && matchesSubject && matchesQuery
+            }
         }
 }

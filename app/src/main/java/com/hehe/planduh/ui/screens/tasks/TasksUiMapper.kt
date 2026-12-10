@@ -11,13 +11,16 @@ import java.time.LocalDateTime
 /**
  * Maps domain tasks to the Tugas state. [now] is passed in from outside to keep it testable.
  * Only tasks of the given [subjects] (the active period) are shown. Open tasks come first, by deadline
- * (no deadline last); finished tasks go to the bottom.
+ * (no deadline last); finished tasks go to the bottom. [query] (title search) and [subjectId] (null = all subjects)
+ * are applied by [TasksUiState.visibleTasks].
  */
 fun buildTasksUiState(
     now: LocalDateTime,
     tasks: List<Task>,
     subjects: List<Subject>,
     filter: TaskFilter,
+    query: String = "",
+    subjectId: Int? = null,
 ): TasksUiState {
     val subjectById = subjects.associateBy { it.id }
     val today = now.toLocalDate()
@@ -30,6 +33,7 @@ fun buildTasksUiState(
             TaskUi(
                 id = t.id,
                 title = t.title,
+                subjectId = t.subjectId,
                 subjectName = subjectById.getValue(t.subjectId).name,
                 color = SubjectPalette.forId(t.subjectId),
                 deadlineText = taskDeadlineText(now, t.deadline),
@@ -39,5 +43,15 @@ fun buildTasksUiState(
                 hasReminder = t.deadlineReminder != null || t.planReminder != null,
             )
         }
-    return TasksUiState(tasks = rows, filter = filter)
+    val subjectFilters = listOf(SubjectFilterUi(null, "Semua pelajaran")) +
+        subjects.map { SubjectFilterUi(it.id, it.name) }
+
+    return TasksUiState(
+        tasks = rows,
+        filter = filter,
+        query = query,
+        // A subject that left the active period must not keep filtering the list.
+        subjectId = subjectId?.takeIf { it in subjectById },
+        subjectFilters = subjectFilters,
+    )
 }
