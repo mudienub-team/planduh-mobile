@@ -152,9 +152,7 @@ class FormTaskViewModel(
                         } else null,
                     ),
                 )
-                // TODO(reminder): schedule the notifications at task.deadlineReminderAt / task.planReminderAt
-                //   (domain/logic/TaskReminders.kt) and replace the old ones when editing. Needs the notification
-                //   permission on Android 13+ and an alarm (AlarmManager or WorkManager).
+                // Notifications and alarms are rescheduled automatically by ReminderService (it watches Room).
                 onSaved()
             } finally {
                 saving = false
@@ -170,7 +168,7 @@ class FormTaskViewModel(
         viewModelScope.launch {
             try {
                 taskRepository.delete(task)
-                // TODO(reminder): cancel this task's pending reminders.
+                // ReminderService notices the deletion and cancels this task's pending reminders.
                 onDeleted()
             } finally {
                 saving = false

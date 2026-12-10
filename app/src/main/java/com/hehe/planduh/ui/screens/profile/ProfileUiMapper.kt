@@ -43,18 +43,16 @@ fun buildProfileUiState(
         }
 
     return ProfileUiState(
-        // TODO(auth): "email · Login aktif" once there is an account. UserEntity only has a name for now.
+        // TODO(auth): "email · Login aktif" once accounts have an email. For now an account is only a username.
         user = ProfileUserUi(name = userName, subtitle = "Data tersimpan di perangkat"),
         periods = periodItems,
         settings = settingItems(settings),
-        defaultDeadlineReminder = settings.defaultDeadlineReminder,
-        defaultPlanReminder = settings.defaultPlanReminder,
     )
 }
 
 /** The "Pengaturan" rows with their current subtitles. */
 fun settingItems(settings: AppSettings = AppSettings()): List<SettingUi> = listOf(
-    SettingUi(ProfileSetting.Reminder, "Pengingat & Alarm", "Atur default pengingat"),
+    SettingUi(ProfileSetting.Reminder, "Pengingat & Alarm", "Suara alarm, tunda & default pengingat"),
     SettingUi(
         ProfileSetting.ConflictDetection,
         "Deteksi Bentrok Jadwal",

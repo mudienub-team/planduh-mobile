@@ -47,7 +47,7 @@ import java.time.format.DateTimeFormatter
 
 /**
  * Connects the screen to its data and owns the dialogs. The screen itself (ProfileScreen) is stateless.
- * Still TODO: "Keluar" (there is no login / session yet).
+ * "Keluar" signs out and the app root shows the account selector.
  */
 @Composable
 fun ProfileRoute(
@@ -59,9 +59,9 @@ fun ProfileRoute(
     val nav = LocalNavController.current
 
     val periodDialogs = rememberPeriodDialogState()
-    var showReminderDefaults by rememberSaveable { mutableStateOf(false) }
     var showBackup by rememberSaveable { mutableStateOf(false) }
     var pendingRestore by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var confirmingLogout by rememberSaveable { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream"),
@@ -85,18 +85,16 @@ fun ProfileRoute(
         onPeriodClick = { periodDialogs.actionsPeriodId = it },
         onOpenPeriodClick = viewModel::setActivePeriod,
         onViewAllPeriodsClick = { nav?.navTo(PlanduhRoutes.Periods) },
+        onAccountClick = { nav?.navTo(PlanduhRoutes.Account) },
         onSettingClick = { setting ->
             when (setting) {
-                ProfileSetting.Reminder -> showReminderDefaults = true
+                ProfileSetting.Reminder -> nav?.navTo(PlanduhRoutes.Settings)
                 ProfileSetting.ConflictDetection -> viewModel.toggleConflictDetection()
                 ProfileSetting.Backup -> showBackup = true
                 ProfileSetting.Calendar -> nav?.navTo(PlanduhRoutes.Calendar)
             }
         },
-        onLogoutClick = {
-            // TODO(auth): confirm, clear the session, then go to the login screen.
-            //   Not possible yet: there is no login screen or session storage.
-        },
+        onLogoutClick = { confirmingLogout = true },
         modifier = modifier,
     )
 
@@ -107,18 +105,6 @@ fun ProfileRoute(
         onActivate = viewModel::setActivePeriod,
         onDelete = viewModel::deletePeriod,
     )
-
-    if (showReminderDefaults) {
-        ReminderDefaultsDialog(
-            deadline = state.defaultDeadlineReminder,
-            plan = state.defaultPlanReminder,
-            onSave = { deadline, plan ->
-                viewModel.saveDefaultReminders(deadline, plan)
-                showReminderDefaults = false
-            },
-            onDismiss = { showReminderDefaults = false },
-        )
-    }
 
     if (showBackup) {
         BackupDialog(
@@ -132,6 +118,20 @@ fun ProfileRoute(
                 importLauncher.launch(arrayOf("*/*"))
             },
             onDismiss = { showBackup = false },
+        )
+    }
+
+    if (confirmingLogout) {
+        ConfirmDeleteDialog(
+            title = "Keluar dari akun?",
+            message = "Kamu akan kembali ke pilihan akun. Data tetap tersimpan di perangkat, " +
+                "tapi pengingat dan alarm akun ini berhenti sampai kamu masuk lagi.",
+            confirmLabel = "Keluar",
+            onConfirm = {
+                confirmingLogout = false
+                viewModel.signOut()
+            },
+            onDismiss = { confirmingLogout = false },
         )
     }
 
@@ -163,6 +163,7 @@ fun ProfileScreen(
     onCreatePeriodClick: () -> Unit,
     onOpenPeriodClick: (periodId: Int) -> Unit,
     onViewAllPeriodsClick: () -> Unit,
+    onAccountClick: () -> Unit,
     onSettingClick: (ProfileSetting) -> Unit,
     onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -178,7 +179,7 @@ fun ProfileScreen(
         Text("Profil & Periode", style = MaterialTheme.typography.headlineMedium, color = PlanduhColors.TextPrimary)
 
         // The name is empty only for the first frame, before Room answers.
-        ProfileUserCard(name = state.user.name, subtitle = state.user.subtitle)
+        ProfileUserCard(name = state.user.name, subtitle = state.user.subtitle, onClick = onAccountClick)
 
         Spacer(Modifier.height(4.dp))
         SectionHeader(title = "Periode Belajar", actionLabel = "+ Buat baru", onActionClick = onCreatePeriodClick)
@@ -232,6 +233,7 @@ private fun ProfileScreenPreview() {
             onCreatePeriodClick = {},
             onOpenPeriodClick = {},
             onViewAllPeriodsClick = {},
+            onAccountClick = {},
             onSettingClick = {},
             onLogoutClick = {},
         )

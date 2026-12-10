@@ -10,12 +10,12 @@ import com.hehe.planduh.domain.logic.isValidStartYear
 import com.hehe.planduh.domain.logic.periodName
 import com.hehe.planduh.domain.model.AppSettings
 import com.hehe.planduh.domain.model.Period
-import com.hehe.planduh.domain.model.ReminderOffset
 import com.hehe.planduh.domain.model.Schedule
 import com.hehe.planduh.domain.model.Subject
 import com.hehe.planduh.domain.model.Task
 import com.hehe.planduh.domain.repository.PeriodRepository
 import com.hehe.planduh.domain.repository.ScheduleRepository
+import com.hehe.planduh.domain.repository.SessionRepository
 import com.hehe.planduh.domain.repository.SettingsRepository
 import com.hehe.planduh.domain.repository.SubjectRepository
 import com.hehe.planduh.domain.repository.TaskRepository
@@ -55,6 +55,7 @@ class ProfileViewModel(
     taskRepository: TaskRepository,
     private val settingsRepository: SettingsRepository,
     private val backupService: BackupService,
+    private val sessionRepository: SessionRepository,
     private val userId: Int = PlanduhDatabase.DEFAULT_USER_ID,
 ) : ViewModel() {
 
@@ -144,12 +145,10 @@ class ProfileViewModel(
         }
     }
 
-    fun saveDefaultReminders(deadline: ReminderOffset, plan: ReminderOffset) {
-        viewModelScope.launch {
-            settingsRepository.setDefaultReminders(deadline, plan)
-            message("Pengaturan pengingat disimpan")
-        }
-    }
+    // ---- Account ----
+
+    /** Signs out. The app root sees the empty session and shows the account selector; data stays on the device. */
+    fun signOut() = sessionRepository.signOut()
 
     // ---- Backup ----
 
@@ -164,7 +163,11 @@ class ProfileViewModel(
     fun restoreBackup(source: Uri) {
         viewModelScope.launch {
             backupService.restore(source)
-                .onSuccess { eventChannel.send(ProfileEvent.RestartRequired) }
+                .onSuccess {
+                    // The restored database may not have this account, so the next start opens the account selector.
+                    sessionRepository.signOut()
+                    eventChannel.send(ProfileEvent.RestartRequired)
+                }
                 .onFailure { message("Pemulihan gagal: ${it.message}") }
         }
     }

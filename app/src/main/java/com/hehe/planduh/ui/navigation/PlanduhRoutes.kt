@@ -2,6 +2,9 @@ package com.hehe.planduh.ui.navigation
 
 /** Routes of screens that are not a bottom-bar tab (tabs live in [PlanduhTab]). */
 object PlanduhRoutes {
+    /** Account selector. Start screen while nobody is signed in. */
+    const val Auth = "auth"
+
     const val AddSchedule = "schedule/add"
 
     /** Name of the route argument that holds the id of the schedule being edited. */
@@ -31,4 +34,10 @@ object PlanduhRoutes {
 
     /** Opened from Profil > Periode Belajar > "Lihat semua periode". */
     const val Periods = "profile/periods"
+
+    /** Opened from Profil > Pengaturan > Pengingat & Alarm. */
+    const val Settings = "profile/settings"
+
+    /** Opened from Profil > the name card. */
+    const val Account = "profile/account"
 }

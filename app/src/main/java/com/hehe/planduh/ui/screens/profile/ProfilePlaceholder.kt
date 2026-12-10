@@ -18,7 +18,7 @@ internal object ProfilePlaceholder {
             ),
         ),
         settings = listOf(
-            SettingUi(ProfileSetting.Reminder, "Pengingat & Alarm", "Atur default pengingat"),
+            SettingUi(ProfileSetting.Reminder, "Pengingat & Alarm", "Suara alarm, tunda & default pengingat"),
             SettingUi(ProfileSetting.ConflictDetection, "Deteksi Bentrok Jadwal", "Aktif"),
             SettingUi(ProfileSetting.Backup, "Backup & Pemulihan", "Cadangkan data lokal"),
             SettingUi(ProfileSetting.Calendar, "Kalender Aktivitas", "Jadwal, tugas & pengingat"),

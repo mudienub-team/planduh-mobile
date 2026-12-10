@@ -30,7 +30,7 @@ import com.hehe.planduh.data.local.entity.UserEntity
         TaskEntity::class,
         NoteEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -44,6 +44,7 @@ abstract class PlanduhDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "planduh.db"
+        /** Id of the first account of a fresh install. Only the debug DummySeeder relies on it. */
         const val DEFAULT_USER_ID = 1
 
         /** v2: a schedule can be limited to a date range (the "Rentang" option of the add form). */
@@ -65,17 +66,17 @@ abstract class PlanduhDatabase : RoomDatabase() {
             }
         }
 
+        /** v4: a schedule can have an alarm before it starts and/or when it ends. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE schedules ADD COLUMN reminder_before_start INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE schedules ADD COLUMN reminder_at_end INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         fun create(context: Context): PlanduhDatabase =
             Room.databaseBuilder(context.applicationContext, PlanduhDatabase::class.java, NAME)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
-                .addCallback(SeedCallback)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
-    }
-
-    /** The app has no login yet, so a single local user (id = 1) is created together with the database. */
-    private object SeedCallback : RoomDatabase.Callback() {
-        override fun onCreate(db: SupportSQLiteDatabase) {
-            db.execSQL("INSERT INTO users (id, name) VALUES ($DEFAULT_USER_ID, 'Rina')")
-        }
     }
 }

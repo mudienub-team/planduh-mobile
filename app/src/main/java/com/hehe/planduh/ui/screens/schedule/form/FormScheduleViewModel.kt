@@ -102,6 +102,8 @@ class FormScheduleViewModel(
                 start = existing.startTime,
                 end = existing.endTime,
                 room = existing.room.orEmpty(),
+                reminderBeforeStart = existing.reminderBeforeStart,
+                reminderAtEnd = existing.reminderAtEnd,
                 frequency = if (ranged) ReminderFrequency.Range else ReminderFrequency.Weekly,
                 rangeStart = existing.startDate,
                 rangeEnd = existing.endDate,
@@ -191,7 +193,7 @@ class FormScheduleViewModel(
 
     /**
      * Saves the schedule, then calls [onSaved]. A clash does not block saving, it is only warned about.
-     * TODO: the reminder switches are not stored yet, there is no reminder table.
+     * The reminder switches are stored on the schedule and turned into alarms by ReminderService.
      */
     fun save(onSaved: () -> Unit) {
         val input = form.value
@@ -219,8 +221,11 @@ class FormScheduleViewModel(
                         room = input.room.trim().ifBlank { null },
                         startDate = range?.first,
                         endDate = range?.second,
+                        reminderBeforeStart = input.reminderBeforeStart,
+                        reminderAtEnd = input.reminderAtEnd,
                     ),
                 )
+                // Notifications and alarms are rescheduled automatically by ReminderService (it watches Room).
                 onSaved()
             } finally {
                 saving = false

@@ -3,12 +3,16 @@ package com.hehe.planduh.ui.components.molecules
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +30,8 @@ fun ProfileUserCard(
     name: String,
     subtitle: String,
     modifier: Modifier = Modifier,
+    /** When set, the card is tappable and shows a chevron (Profil opens the account settings). */
+    onClick: (() -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(16.dp)
     Row(
@@ -34,6 +40,7 @@ fun ProfileUserCard(
             .clip(shape)
             .background(PlanduhColors.Surface)
             .border(BorderStroke(1.dp, PlanduhColors.Border), shape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -54,6 +61,9 @@ fun ProfileUserCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+        if (onClick != null) {
+            Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = PlanduhColors.TextMuted)
         }
     }
 }

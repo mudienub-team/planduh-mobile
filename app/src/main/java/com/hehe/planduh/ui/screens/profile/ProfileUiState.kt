@@ -1,8 +1,6 @@
 package com.hehe.planduh.ui.screens.profile
 
 import androidx.compose.runtime.Immutable
-import com.hehe.planduh.domain.model.AppSettings
-import com.hehe.planduh.domain.model.ReminderOffset
 
 /** Account card at the top of the screen. All text is already formatted. */
 @Immutable
@@ -40,7 +38,4 @@ data class ProfileUiState(
     val user: ProfileUserUi,
     val periods: List<PeriodUi> = emptyList(),
     val settings: List<SettingUi> = emptyList(),
-    /** Current defaults, used as the starting values of the "Pengingat & Alarm" dialog. */
-    val defaultDeadlineReminder: ReminderOffset = AppSettings().defaultDeadlineReminder,
-    val defaultPlanReminder: ReminderOffset = AppSettings().defaultPlanReminder,
 )
