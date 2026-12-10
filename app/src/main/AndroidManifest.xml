@@ -49,7 +49,7 @@
 
         <!-- Full-screen alarm screen, shown over the lock screen while an alarm rings. -->
         <activity
-            android:name=".reminder.AlarmActivity"
+            android:name=".ui.screens.alarm.AlarmActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleInstance"
@@ -59,18 +59,18 @@
             android:turnScreenOn="true" />
 
         <service
-            android:name=".reminder.AlarmService"
+            android:name=".domain.reminder.alarm.AlarmService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
         <!-- AlarmManager fires this one (explicit PendingIntent, so not exported). -->
         <receiver
-            android:name=".reminder.ReminderReceiver"
+            android:name=".domain.reminder.scheduler.ReminderReceiver"
             android:exported="false" />
 
         <!-- Plans everything again after reboot, app update, clock change or time zone change. -->
         <receiver
-            android:name=".reminder.ReminderRestoreReceiver"
+            android:name=".domain.reminder.scheduler.ReminderRestoreReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

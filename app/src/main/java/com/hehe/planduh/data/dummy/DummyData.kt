@@ -1,10 +1,10 @@
 package com.hehe.planduh.data.dummy
 
-import com.hehe.planduh.domain.model.Period
-import com.hehe.planduh.domain.model.Schedule
-import com.hehe.planduh.domain.model.Subject
-import com.hehe.planduh.domain.model.Task
-import com.hehe.planduh.domain.model.TaskStatus
+import com.hehe.planduh.domain.period.model.Period
+import com.hehe.planduh.domain.schedule.model.Schedule
+import com.hehe.planduh.domain.subject.model.Subject
+import com.hehe.planduh.domain.task.model.Task
+import com.hehe.planduh.domain.task.model.TaskStatus
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.LocalTime

@@ -18,7 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hehe.planduh.data.dummy.DummyData
-import com.hehe.planduh.reminder.NotificationStatus
+import com.hehe.planduh.domain.reminder.notification.NotificationStatus
 import com.hehe.planduh.ui.PlanduhViewModelFactory
 import com.hehe.planduh.ui.components.molecules.ScheduleItem
 import com.hehe.planduh.ui.components.molecules.SectionHeader

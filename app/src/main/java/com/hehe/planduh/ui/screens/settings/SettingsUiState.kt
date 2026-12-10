@@ -1,10 +1,9 @@
 package com.hehe.planduh.ui.screens.settings
 
 import androidx.compose.runtime.Immutable
-import com.hehe.planduh.domain.model.AlarmSound
-import com.hehe.planduh.domain.model.AppSettings
-import com.hehe.planduh.domain.model.ReminderOffset
-
+import com.hehe.planduh.domain.reminder.model.ReminderOffset
+import com.hehe.planduh.domain.settings.model.AlarmSound
+import com.hehe.planduh.domain.settings.model.AppSettings
 /** State of the Pengaturan screen: the global settings, as the screen shows them. */
 @Immutable
 data class SettingsUiState(

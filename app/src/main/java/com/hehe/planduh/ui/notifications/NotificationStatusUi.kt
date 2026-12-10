@@ -15,8 +15,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
-import com.hehe.planduh.reminder.NotificationStatus
-import com.hehe.planduh.reminder.ReminderNotifications
+import com.hehe.planduh.domain.reminder.notification.NotificationStatus
+import com.hehe.planduh.domain.reminder.notification.ReminderNotifications
 import com.hehe.planduh.ui.components.molecules.NotificationBanner
 
 /**

@@ -1,7 +1,7 @@
 package com.hehe.planduh.ui.screens.notes
 
-import com.hehe.planduh.domain.model.Note
-import com.hehe.planduh.domain.model.Subject
+import com.hehe.planduh.domain.note.model.Note
+import com.hehe.planduh.domain.subject.model.Subject
 import com.hehe.planduh.ui.format.markdownToPlainPreview
 import com.hehe.planduh.ui.format.toShortDateText
 import com.hehe.planduh.ui.theme.SubjectPalette

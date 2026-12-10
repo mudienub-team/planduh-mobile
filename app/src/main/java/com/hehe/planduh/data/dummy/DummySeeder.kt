@@ -1,12 +1,12 @@
 package com.hehe.planduh.data.dummy
 
-import com.hehe.planduh.domain.repository.PeriodRepository
-import com.hehe.planduh.domain.repository.ScheduleRepository
-import com.hehe.planduh.domain.repository.SubjectRepository
-import com.hehe.planduh.domain.repository.TaskRepository
+import com.hehe.planduh.domain.period.repository.PeriodRepository
+import com.hehe.planduh.domain.schedule.repository.ScheduleRepository
+import com.hehe.planduh.domain.subject.repository.SubjectRepository
+import com.hehe.planduh.domain.task.repository.TaskRepository
 import com.hehe.planduh.util.deviceNow
-import kotlinx.coroutines.flow.first
 import java.time.LocalDateTime
+import kotlinx.coroutines.flow.first
 
 /**
  * TEMPORARY, debug builds only: copies [DummyData] into Room once, so every screen reads real rows

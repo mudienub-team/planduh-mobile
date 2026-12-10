@@ -10,8 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.core.content.IntentCompat
-import com.hehe.planduh.domain.model.AlarmSound
-
+import com.hehe.planduh.domain.settings.model.AlarmSound
 /**
  * Opens the system sound picker (alarm sounds only) and reports what the user chose through [onPicked].
  * Returns a function that opens the picker for the given current sound and dialog title.

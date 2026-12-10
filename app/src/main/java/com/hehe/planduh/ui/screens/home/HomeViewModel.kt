@@ -3,22 +3,22 @@ package com.hehe.planduh.ui.screens.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hehe.planduh.data.local.PlanduhDatabase
-import com.hehe.planduh.domain.model.Period
-import com.hehe.planduh.domain.model.Schedule
-import com.hehe.planduh.domain.model.Subject
-import com.hehe.planduh.domain.model.Task
-import com.hehe.planduh.domain.repository.PeriodRepository
-import com.hehe.planduh.domain.repository.ScheduleRepository
-import com.hehe.planduh.domain.repository.SubjectRepository
-import com.hehe.planduh.domain.repository.TaskRepository
-import com.hehe.planduh.domain.repository.UserRepository
+import com.hehe.planduh.domain.period.model.Period
+import com.hehe.planduh.domain.period.repository.PeriodRepository
+import com.hehe.planduh.domain.schedule.model.Schedule
+import com.hehe.planduh.domain.schedule.repository.ScheduleRepository
+import com.hehe.planduh.domain.subject.model.Subject
+import com.hehe.planduh.domain.subject.repository.SubjectRepository
+import com.hehe.planduh.domain.task.model.Task
+import com.hehe.planduh.domain.task.repository.TaskRepository
+import com.hehe.planduh.domain.user.repository.UserRepository
 import com.hehe.planduh.util.deviceMinuteTicker
 import com.hehe.planduh.util.deviceNow
+import java.time.LocalDateTime
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import java.time.LocalDateTime
 
 /** Everything Home reads from Room, before it is mapped to display text. */
 private data class HomeData(

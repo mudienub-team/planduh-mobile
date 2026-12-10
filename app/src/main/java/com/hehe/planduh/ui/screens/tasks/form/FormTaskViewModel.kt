@@ -3,16 +3,19 @@ package com.hehe.planduh.ui.screens.tasks.form
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hehe.planduh.data.local.PlanduhDatabase
-import com.hehe.planduh.domain.model.ReminderOffset
-import com.hehe.planduh.domain.model.ReminderUnit
-import com.hehe.planduh.domain.model.Subject
-import com.hehe.planduh.domain.model.Task
-import com.hehe.planduh.domain.model.TaskStatus
-import com.hehe.planduh.domain.repository.SettingsRepository
-import com.hehe.planduh.domain.repository.SubjectRepository
-import com.hehe.planduh.domain.repository.TaskRepository
+import com.hehe.planduh.domain.reminder.model.ReminderOffset
+import com.hehe.planduh.domain.reminder.model.ReminderUnit
+import com.hehe.planduh.domain.settings.repository.SettingsRepository
+import com.hehe.planduh.domain.subject.model.Subject
+import com.hehe.planduh.domain.subject.repository.SubjectRepository
+import com.hehe.planduh.domain.task.model.Task
+import com.hehe.planduh.domain.task.model.TaskStatus
+import com.hehe.planduh.domain.task.repository.TaskRepository
 import com.hehe.planduh.ui.screens.schedule.form.SubjectOption
 import com.hehe.planduh.util.deviceNow
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,9 +24,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
 
 /** Edit mode only: has the task been read from the database yet? Add mode starts as [Ready]. */
 private enum class LoadStatus { Loading, Ready, Missing }

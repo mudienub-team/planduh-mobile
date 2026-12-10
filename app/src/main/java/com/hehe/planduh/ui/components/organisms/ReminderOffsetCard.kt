@@ -20,8 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.hehe.planduh.domain.reminder.model.ReminderUnit
 import com.hehe.planduh.ui.components.atoms.PlanduhChip
-import com.hehe.planduh.domain.model.ReminderUnit
 import com.hehe.planduh.ui.components.molecules.ReminderRow
 import com.hehe.planduh.ui.format.label
 import com.hehe.planduh.ui.theme.PlanduhColors

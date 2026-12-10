@@ -3,18 +3,18 @@ package com.hehe.planduh.ui.screens.schedule
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hehe.planduh.data.local.PlanduhDatabase
-import com.hehe.planduh.domain.repository.ScheduleRepository
-import com.hehe.planduh.domain.repository.SettingsRepository
-import com.hehe.planduh.domain.repository.SubjectRepository
+import com.hehe.planduh.domain.schedule.repository.ScheduleRepository
+import com.hehe.planduh.domain.settings.repository.SettingsRepository
+import com.hehe.planduh.domain.subject.repository.SubjectRepository
 import com.hehe.planduh.util.deviceMinuteTicker
 import com.hehe.planduh.util.deviceNow
+import java.time.LocalDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import java.time.LocalDateTime
 
 class ScheduleViewModel(
     subjectRepository: SubjectRepository,

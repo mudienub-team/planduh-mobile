@@ -3,11 +3,11 @@ package com.hehe.planduh.data.repository
 import com.hehe.planduh.data.local.dao.ScheduleDao
 import com.hehe.planduh.data.local.mapper.toDomain
 import com.hehe.planduh.data.local.mapper.toEntity
-import com.hehe.planduh.domain.model.Schedule
-import com.hehe.planduh.domain.repository.ScheduleRepository
+import com.hehe.planduh.domain.schedule.model.Schedule
+import com.hehe.planduh.domain.schedule.repository.ScheduleRepository
+import java.time.DayOfWeek
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.time.DayOfWeek
 
 class ScheduleRepositoryImpl(private val dao: ScheduleDao) : ScheduleRepository {
     override fun observeAll(): Flow<List<Schedule>> =

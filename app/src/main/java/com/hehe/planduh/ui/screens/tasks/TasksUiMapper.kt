@@ -1,8 +1,8 @@
 package com.hehe.planduh.ui.screens.tasks
 
-import com.hehe.planduh.domain.model.Subject
-import com.hehe.planduh.domain.model.Task
-import com.hehe.planduh.domain.model.TaskStatus
+import com.hehe.planduh.domain.subject.model.Subject
+import com.hehe.planduh.domain.task.model.Task
+import com.hehe.planduh.domain.task.model.TaskStatus
 import com.hehe.planduh.ui.format.taskDeadlineText
 import com.hehe.planduh.ui.format.taskPlanText
 import com.hehe.planduh.ui.theme.SubjectPalette

@@ -5,8 +5,8 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.hehe.planduh.domain.model.ReminderUnit
-import com.hehe.planduh.domain.model.TaskStatus
+import com.hehe.planduh.domain.reminder.model.ReminderUnit
+import com.hehe.planduh.domain.task.model.TaskStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 

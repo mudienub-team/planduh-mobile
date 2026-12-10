@@ -1,10 +1,10 @@
 package com.hehe.planduh.ui.screens.schedule
 
-import com.hehe.planduh.domain.logic.findConflicts
-import com.hehe.planduh.domain.model.Schedule
-import com.hehe.planduh.domain.model.Subject
-import com.hehe.planduh.domain.model.effectiveEnd
-import com.hehe.planduh.domain.model.isActiveOn
+import com.hehe.planduh.domain.schedule.logic.findConflicts
+import com.hehe.planduh.domain.schedule.model.Schedule
+import com.hehe.planduh.domain.schedule.model.effectiveEnd
+import com.hehe.planduh.domain.schedule.model.isActiveOn
+import com.hehe.planduh.domain.subject.model.Subject
 import com.hehe.planduh.ui.components.organisms.CalendarBlock
 import com.hehe.planduh.ui.components.organisms.CalendarDay
 import com.hehe.planduh.ui.format.abbreviation

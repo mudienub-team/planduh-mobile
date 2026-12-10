@@ -3,18 +3,18 @@ package com.hehe.planduh.ui.screens.tasks
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hehe.planduh.data.local.PlanduhDatabase
-import com.hehe.planduh.domain.model.TaskStatus
-import com.hehe.planduh.domain.repository.SubjectRepository
-import com.hehe.planduh.domain.repository.TaskRepository
+import com.hehe.planduh.domain.subject.repository.SubjectRepository
+import com.hehe.planduh.domain.task.model.TaskStatus
+import com.hehe.planduh.domain.task.repository.TaskRepository
 import com.hehe.planduh.util.deviceMinuteTicker
 import com.hehe.planduh.util.deviceNow
+import java.time.LocalDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDateTime
 
 class TasksViewModel(
     private val taskRepository: TaskRepository,

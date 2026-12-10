@@ -2,10 +2,10 @@ package com.hehe.planduh.ui.screens.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.hehe.planduh.domain.model.AlarmSound
-import com.hehe.planduh.domain.model.ReminderOffset
-import com.hehe.planduh.domain.model.ReminderSource
-import com.hehe.planduh.domain.repository.SettingsRepository
+import com.hehe.planduh.domain.reminder.model.ReminderOffset
+import com.hehe.planduh.domain.reminder.model.ReminderSource
+import com.hehe.planduh.domain.settings.model.AlarmSound
+import com.hehe.planduh.domain.settings.repository.SettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map

@@ -3,9 +3,9 @@ package com.hehe.planduh.data.repository
 import com.hehe.planduh.data.local.dao.TaskDao
 import com.hehe.planduh.data.local.mapper.toDomain
 import com.hehe.planduh.data.local.mapper.toEntity
-import com.hehe.planduh.domain.model.Task
-import com.hehe.planduh.domain.model.TaskStatus
-import com.hehe.planduh.domain.repository.TaskRepository
+import com.hehe.planduh.domain.task.model.Task
+import com.hehe.planduh.domain.task.model.TaskStatus
+import com.hehe.planduh.domain.task.repository.TaskRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

@@ -1,9 +1,9 @@
 package com.hehe.planduh.util
 
+import java.time.LocalDateTime
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import java.time.LocalDateTime
 
 /** The device's current local date and time (system time zone). */
 fun deviceNow(): LocalDateTime = LocalDateTime.now()

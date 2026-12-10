@@ -1,6 +1,6 @@
 package com.hehe.planduh.ui.screens.schedule
 
-import com.hehe.planduh.domain.logic.ScheduleConflict
+import com.hehe.planduh.domain.schedule.logic.ScheduleConflict
 import com.hehe.planduh.ui.format.displayName
 import com.hehe.planduh.ui.format.timeSpanText
 
