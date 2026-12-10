@@ -34,6 +34,9 @@ import com.hehe.planduh.ui.components.molecules.PlanduhDateField
 import com.hehe.planduh.ui.components.molecules.PlanduhField
 import com.hehe.planduh.ui.components.molecules.PlanduhTimeField
 import com.hehe.planduh.ui.components.organisms.PlanduhTopBar
+import com.hehe.planduh.ui.notifications.NotificationStatusBanner
+import com.hehe.planduh.ui.notifications.rememberNotificationStatus
+import com.hehe.planduh.reminder.NotificationStatus
 import com.hehe.planduh.ui.components.organisms.ReminderCard
 import com.hehe.planduh.ui.format.shortName
 import com.hehe.planduh.ui.navigation.LocalNavController
@@ -99,7 +102,7 @@ fun FormScheduleRoute(
         onDelete = { viewModel.delete { nav?.navBack() } },
         onDeleteSubject = { viewModel.deleteSubject { nav?.navBack() } },
     )
-    FormScheduleScreen(state, actions, modifier)
+    FormScheduleScreen(state, actions, modifier, notificationStatus = rememberNotificationStatus())
 }
 
 // The form offers Monday to Saturday.
@@ -113,6 +116,7 @@ fun FormScheduleScreen(
     state: FormScheduleUiState,
     actions: FormScheduleActions,
     modifier: Modifier = Modifier,
+    notificationStatus: NotificationStatus = NotificationStatus.Enabled,
 ) {
     var confirmingDelete by remember { mutableStateOf(false) }
     var confirmingDeleteSubject by remember { mutableStateOf(false) }
@@ -133,6 +137,9 @@ fun FormScheduleScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            // Alarms need notifications, so the alarm switches are replaced by a note while they are off.
+            if (!notificationStatus.alarmsAvailable) NotificationStatusBanner(notificationStatus)
+
             LabeledField("Mata pelajaran") {
                 Select(
                     options = listOf(NewSubjectOption) + state.subjects, // first entry: the list scrolls after ~4 rows
@@ -230,6 +237,7 @@ fun FormScheduleScreen(
                 frequencies = ReminderFrequency.entries.map { it.label },
                 selectedFrequency = state.frequency.ordinal,
                 onFrequencySelect = { actions.onFrequencySelect(ReminderFrequency.entries[it]) },
+                alarmsAvailable = notificationStatus.alarmsAvailable,
             ) {
                 if (state.frequency == ReminderFrequency.Range) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

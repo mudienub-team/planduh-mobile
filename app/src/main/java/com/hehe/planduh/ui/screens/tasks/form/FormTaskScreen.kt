@@ -33,6 +33,9 @@ import com.hehe.planduh.ui.components.molecules.PlanduhField
 import com.hehe.planduh.ui.components.molecules.PlanduhTimeField
 import com.hehe.planduh.ui.components.organisms.PlanduhTopBar
 import com.hehe.planduh.ui.components.organisms.ReminderOffsetCard
+import com.hehe.planduh.ui.notifications.NotificationStatusBanner
+import com.hehe.planduh.ui.notifications.rememberNotificationStatus
+import com.hehe.planduh.reminder.NotificationStatus
 import com.hehe.planduh.ui.navigation.LocalNavController
 import com.hehe.planduh.ui.navigation.navBack
 import com.hehe.planduh.ui.screens.schedule.form.SubjectOption
@@ -94,7 +97,7 @@ fun FormTaskRoute(
         onSave = { viewModel.save { nav?.navBack() } },
         onDelete = { viewModel.delete { nav?.navBack() } },
     )
-    FormTaskScreen(state, actions, modifier)
+    FormTaskScreen(state, actions, modifier, notificationStatus = rememberNotificationStatus())
 }
 
 @Composable
@@ -102,6 +105,7 @@ fun FormTaskScreen(
     state: FormTaskUiState,
     actions: FormTaskActions,
     modifier: Modifier = Modifier,
+    notificationStatus: NotificationStatus = NotificationStatus.Enabled,
 ) {
     var confirmingDelete by remember { mutableStateOf(false) }
 
@@ -123,6 +127,9 @@ fun FormTaskScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            // Alarms need notifications, so the two reminder cards below are hidden while they are off.
+            if (!notificationStatus.alarmsAvailable) NotificationStatusBanner(notificationStatus)
+
             PlanduhField(
                 label = "Judul tugas",
                 value = state.title,
@@ -168,7 +175,7 @@ fun FormTaskScreen(
             }
 
             // The reminder only makes sense once the deadline has a date and a time.
-            if (state.deadlineDate != null && state.deadlineTime != null) {
+            if (notificationStatus.alarmsAvailable && state.deadlineDate != null && state.deadlineTime != null) {
                 ReminderOffsetCard(
                     title = "Pengingat deadline",
                     enabled = state.deadlineReminderEnabled,
@@ -214,7 +221,7 @@ fun FormTaskScreen(
             }
 
             // Same for the plan: the reminder appears once the plan has a date and a time.
-            if (state.planDate != null && state.planTime != null) {
+            if (notificationStatus.alarmsAvailable && state.planDate != null && state.planTime != null) {
                 ReminderOffsetCard(
                     title = "Pengingat rencana",
                     enabled = state.planReminderEnabled,

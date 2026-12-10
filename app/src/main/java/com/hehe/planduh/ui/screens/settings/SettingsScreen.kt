@@ -23,6 +23,7 @@ import com.hehe.planduh.domain.model.RING_OPTIONS_MINUTES
 import com.hehe.planduh.domain.model.ReminderOffset
 import com.hehe.planduh.domain.model.ReminderSource
 import com.hehe.planduh.domain.model.SNOOZE_OPTIONS_MINUTES
+import com.hehe.planduh.reminder.NotificationStatus
 import com.hehe.planduh.ui.PlanduhViewModelFactory
 import com.hehe.planduh.ui.components.molecules.ChoiceChipField
 import com.hehe.planduh.ui.components.molecules.ReminderOffsetField
@@ -33,6 +34,8 @@ import com.hehe.planduh.ui.components.organisms.SettingsPanel
 import com.hehe.planduh.ui.format.displayName
 import com.hehe.planduh.ui.navigation.LocalNavController
 import com.hehe.planduh.ui.navigation.navBack
+import com.hehe.planduh.ui.notifications.NotificationStatusBanner
+import com.hehe.planduh.ui.notifications.rememberNotificationStatus
 import com.hehe.planduh.ui.theme.PlanduhTheme
 
 /** Connects "Pengaturan" to its ViewModel and the system sound picker. The screen itself is stateless. */
@@ -43,6 +46,7 @@ fun SettingsRoute(
 ) {
     val state by viewModel.uiState.collectAsState()
     val nav = LocalNavController.current
+    val notificationStatus = rememberNotificationStatus()
 
     val pickTaskSound =
         rememberAlarmSoundPicker { viewModel.setAlarmSound(ReminderSource.TASK, it) }
@@ -51,6 +55,7 @@ fun SettingsRoute(
 
     SettingsScreen(
         state = state,
+        notificationStatus = notificationStatus,
         onBack = { nav?.navBack() },
         onTaskSoundClick = { pickTaskSound(state.taskAlarmSound, "Suara alarm tugas") },
         onScheduleSoundClick = {
@@ -70,6 +75,7 @@ fun SettingsRoute(
 @Composable
 fun SettingsScreen(
     state: SettingsUiState,
+    notificationStatus: NotificationStatus,
     onBack: () -> Unit,
     onTaskSoundClick: () -> Unit,
     onScheduleSoundClick: () -> Unit,
@@ -109,66 +115,71 @@ fun SettingsScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            SettingsPanel(
-                title = "Suara Alarm",
-                description = "Alarm tugas dan alarm jadwal bisa punya suara yang berbeda.",
-            ) {
-                SettingsValueRow(
-                    title = "Alarm tugas",
-                    value = state.taskAlarmSound.displayName(),
-                    onClick = onTaskSoundClick,
-                )
-                SettingsValueRow(
-                    title = "Alarm jadwal",
-                    value = state.scheduleAlarmSound.displayName(),
-                    onClick = onScheduleSoundClick,
-                )
-                ReminderRow(
-                    title = "Getar",
-                    hint = "Getar saat alarm berbunyi",
-                    checked = state.alarmVibrationEnabled,
-                    onCheckedChange = onVibrationChange,
-                )
-            }
+            NotificationStatusBanner(notificationStatus)
 
-            SettingsPanel(title = "Perilaku Alarm") {
-                ChoiceChipField(
-                    label = "Lama berbunyi",
-                    options = RING_OPTIONS_MINUTES,
-                    selected = state.alarmRingMinutes,
-                    optionLabel = { "$it menit" },
-                    onSelect = onRingMinutesChange,
-                    hint = "Setelah itu alarm berubah jadi notifikasi biasa.",
-                )
-                ChoiceChipField(
-                    label = "Durasi tunda",
-                    options = SNOOZE_OPTIONS_MINUTES,
-                    selected = state.snoozeMinutes,
-                    optionLabel = { "$it menit" },
-                    onSelect = onSnoozeMinutesChange,
-                )
-            }
+            // Alarms need notifications. Without them these settings would do nothing, so they are not shown.
+            if (notificationStatus.alarmsAvailable) {
+                SettingsPanel(
+                    title = "Suara Alarm",
+                    description = "Alarm tugas dan alarm jadwal bisa punya suara yang berbeda.",
+                ) {
+                    SettingsValueRow(
+                        title = "Alarm tugas",
+                        value = state.taskAlarmSound.displayName(),
+                        onClick = onTaskSoundClick,
+                    )
+                    SettingsValueRow(
+                        title = "Alarm jadwal",
+                        value = state.scheduleAlarmSound.displayName(),
+                        onClick = onScheduleSoundClick,
+                    )
+                    ReminderRow(
+                        title = "Getar",
+                        hint = "Getar saat alarm berbunyi",
+                        checked = state.alarmVibrationEnabled,
+                        onCheckedChange = onVibrationChange,
+                    )
+                }
 
-            SettingsPanel(
-                title = "Pengingat Tugas Baru",
-                description = "Nilai awal saat menambah tugas baru.",
-            ) {
-                ReminderOffsetField(
-                    label = "Pengingat deadline",
-                    amount = deadlineAmount,
-                    onAmountChange = { deadlineAmount = it },
-                    unit = deadlineUnit,
-                    onUnitChange = { deadlineUnit = it },
-                    isError = deadlineValue == null,
-                )
-                ReminderOffsetField(
-                    label = "Pengingat rencana",
-                    amount = planAmount,
-                    onAmountChange = { planAmount = it },
-                    unit = planUnit,
-                    onUnitChange = { planUnit = it },
-                    isError = planValue == null,
-                )
+                SettingsPanel(title = "Perilaku Alarm") {
+                    ChoiceChipField(
+                        label = "Lama berbunyi",
+                        options = RING_OPTIONS_MINUTES,
+                        selected = state.alarmRingMinutes,
+                        optionLabel = { "$it menit" },
+                        onSelect = onRingMinutesChange,
+                        hint = "Setelah itu alarm berubah jadi notifikasi biasa.",
+                    )
+                    ChoiceChipField(
+                        label = "Durasi tunda",
+                        options = SNOOZE_OPTIONS_MINUTES,
+                        selected = state.snoozeMinutes,
+                        optionLabel = { "$it menit" },
+                        onSelect = onSnoozeMinutesChange,
+                    )
+                }
+
+                SettingsPanel(
+                    title = "Pengingat Tugas Baru",
+                    description = "Nilai awal saat menambah tugas baru.",
+                ) {
+                    ReminderOffsetField(
+                        label = "Pengingat deadline",
+                        amount = deadlineAmount,
+                        onAmountChange = { deadlineAmount = it },
+                        unit = deadlineUnit,
+                        onUnitChange = { deadlineUnit = it },
+                        isError = deadlineValue == null,
+                    )
+                    ReminderOffsetField(
+                        label = "Pengingat rencana",
+                        amount = planAmount,
+                        onAmountChange = { planAmount = it },
+                        unit = planUnit,
+                        onUnitChange = { planUnit = it },
+                        isError = planValue == null,
+                    )
+                }
             }
         }
     }
@@ -180,6 +191,7 @@ private fun SettingsScreenPreview() {
     PlanduhTheme {
         SettingsScreen(
             state = SettingsUiState(),
+            notificationStatus = NotificationStatus.Enabled,
             onBack = {},
             onTaskSoundClick = {},
             onScheduleSoundClick = {},

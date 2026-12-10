@@ -145,6 +145,8 @@ class AlarmService : Service() {
 
         /** Called by the receiver when an alarm fires. */
         fun start(context: Context, request: ReminderRequest) {
+            // No notifications, no alarm: the alarm UI (stop, snooze, full screen) lives in the notification.
+            if (!NotificationStatus.read(context).alarmsAvailable) return
             val intent = ReminderIntents.put(Intent(context, AlarmService::class.java).setAction(ACTION_START), request)
             ContextCompat.startForegroundService(context, intent)
         }

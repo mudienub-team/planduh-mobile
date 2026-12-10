@@ -44,7 +44,7 @@ object ReminderNotifications {
 
     /** Shows a normal notification. Does nothing when the user denied the notification permission. */
     fun show(context: Context, request: ReminderRequest) {
-        if (!canPost(context)) return
+        if (!appNotificationsEnabled(context)) return
         val notification = NotificationCompat.Builder(context, CHANNEL_REMINDER)
             .setSmallIcon(R.drawable.ic_stat_planduh)
             .setContentTitle(request.title)
@@ -82,11 +82,18 @@ object ReminderNotifications {
             .build()
     }
 
-    private fun canPost(context: Context): Boolean {
+    /** The notification permission is granted and the app's notifications are not switched off in system settings. */
+    fun appNotificationsEnabled(context: Context): Boolean {
         val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
         return granted && NotificationManagerCompat.from(context).areNotificationsEnabled()
+    }
+
+    /** False when the user switched this notification channel off ("Alarm" or "Pengingat") in system settings. */
+    fun isChannelEnabled(context: Context, channelId: String): Boolean {
+        val channel = context.getSystemService(NotificationManager::class.java)?.getNotificationChannel(channelId)
+        return channel == null || channel.importance != NotificationManager.IMPORTANCE_NONE
     }
 
     private fun openAppIntent(context: Context): PendingIntent = PendingIntent.getActivity(

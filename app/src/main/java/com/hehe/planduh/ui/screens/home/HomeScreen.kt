@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hehe.planduh.data.dummy.DummyData
+import com.hehe.planduh.reminder.NotificationStatus
 import com.hehe.planduh.ui.PlanduhViewModelFactory
 import com.hehe.planduh.ui.components.molecules.ScheduleItem
 import com.hehe.planduh.ui.components.molecules.SectionHeader
@@ -28,6 +29,8 @@ import com.hehe.planduh.ui.components.organisms.NextClassCard
 import com.hehe.planduh.ui.navigation.LocalNavController
 import com.hehe.planduh.ui.navigation.PlanduhTab
 import com.hehe.planduh.ui.navigation.navTo
+import com.hehe.planduh.ui.notifications.NotificationStatusBanner
+import com.hehe.planduh.ui.notifications.rememberNotificationStatus
 import com.hehe.planduh.ui.theme.PlanduhColors
 import com.hehe.planduh.ui.theme.PlanduhTheme
 
@@ -38,11 +41,15 @@ fun HomeRoute(
     viewModel: HomeViewModel = viewModel(factory = PlanduhViewModelFactory.Instance),
 ) {
     val state by viewModel.uiState.collectAsState()
-    HomeScreen(state, modifier)
+    HomeScreen(state, modifier, notificationStatus = rememberNotificationStatus())
 }
 
 @Composable
-fun HomeScreen(state: HomeUiState, modifier: Modifier = Modifier) {
+fun HomeScreen(
+    state: HomeUiState,
+    modifier: Modifier = Modifier,
+    notificationStatus: NotificationStatus = NotificationStatus.Enabled,
+) {
     val nav = LocalNavController.current
 
     Column(
@@ -57,6 +64,8 @@ fun HomeScreen(state: HomeUiState, modifier: Modifier = Modifier) {
             dateText = state.dateText,
             hasUnreadNotification = state.hasUnreadNotification,
         )
+
+        NotificationStatusBanner(notificationStatus)
 
         state.nextClass?.let {
             NextClassCard(
