@@ -17,6 +17,10 @@ data class Schedule(
     val startDate: LocalDate? = null,
     /** Last date this schedule applies (inclusive). null = repeats every week with no end. */
     val endDate: LocalDate? = null,
+    /** Alarm [com.hehe.planduh.domain.logic.SCHEDULE_ALARM_LEAD_MINUTES] minutes before the class starts. Off by default. */
+    val reminderBeforeStart: Boolean = false,
+    /** Alarm when the class ends. Off by default. */
+    val reminderAtEnd: Boolean = false,
 )
 
 /** True when this schedule applies on [date] (ignores the weekday, that is checked separately). */

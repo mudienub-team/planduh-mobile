@@ -2,12 +2,27 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Notifications (Android 13+ asks the user at runtime). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!--
-        Permissions: none required. Room stores the database in the app's private internal
-        storage (/data/data/com.hehe.planduh/databases), so no storage/INTERNET permission is needed.
-        If you later add deadline reminders (notifications), declare POST_NOTIFICATIONS (API 33+)
-        and, for exact alarms, SCHEDULE_EXACT_ALARM.
+        Exact alarms: reminders and alarms must fire on the minute.
+        USE_EXACT_ALARM (Android 13+) is granted automatically to alarm / calendar apps;
+        SCHEDULE_EXACT_ALARM covers Android 12 (API 31-32). Below API 31 no permission is needed.
     -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+
+    <!-- AlarmManager forgets its alarms on reboot, so they are planned again after boot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- The ringing alarm: foreground service that plays the alarm sound, vibration, full-screen alarm screen. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:name=".PlanduhApplication"
@@ -31,6 +46,39 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Full-screen alarm screen, shown over the lock screen while an alarm rings. -->
+        <activity
+            android:name=".reminder.AlarmActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Planduh"
+            android:turnScreenOn="true" />
+
+        <service
+            android:name=".reminder.AlarmService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- AlarmManager fires this one (explicit PendingIntent, so not exported). -->
+        <receiver
+            android:name=".reminder.ReminderReceiver"
+            android:exported="false" />
+
+        <!-- Plans everything again after reboot, app update, clock change or time zone change. -->
+        <receiver
+            android:name=".reminder.ReminderRestoreReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

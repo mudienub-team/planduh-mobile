@@ -37,6 +37,8 @@ fun ReminderCard(
     selectedFrequency: Int,
     onFrequencySelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** False when notifications are off: the two alarm switches are replaced by a short note. */
+    alarmsAvailable: Boolean = true,
     /** Extra controls under the frequency chips, e.g. the from/until dates of "Rentang". */
     extraContent: @Composable () -> Unit = {},
 ) {
@@ -58,18 +60,26 @@ fun ReminderCard(
                 color = PlanduhColors.TextSecondary,
             )
         }
-        ReminderRow(
-            title = "Sebelum pelajaran mulai",
-            hint = beforeStartHint,
-            checked = beforeStartEnabled,
-            onCheckedChange = onBeforeStartChange,
-        )
-        HorizontalDivider(color = PlanduhColors.Border)
-        ReminderRow(
-            title = "Saat pelajaran berakhir",
-            checked = atEndEnabled,
-            onCheckedChange = onAtEndChange,
-        )
+        if (alarmsAvailable) {
+            ReminderRow(
+                title = "Sebelum pelajaran mulai",
+                hint = beforeStartHint,
+                checked = beforeStartEnabled,
+                onCheckedChange = onBeforeStartChange,
+            )
+            HorizontalDivider(color = PlanduhColors.Border)
+            ReminderRow(
+                title = "Saat pelajaran berakhir",
+                checked = atEndEnabled,
+                onCheckedChange = onAtEndChange,
+            )
+        } else {
+            Text(
+                "Alarm tidak tersedia karena notifikasi nonaktif.",
+                style = MaterialTheme.typography.bodySmall,
+                color = PlanduhColors.TextSecondary,
+            )
+        }
         Spacer(Modifier.height(2.dp))
         LabeledField("Frekuensi") {
             Row(

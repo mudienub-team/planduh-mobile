@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hehe.planduh.data.local.PlanduhDatabase
 import com.hehe.planduh.domain.repository.ScheduleRepository
+import com.hehe.planduh.domain.repository.SettingsRepository
 import com.hehe.planduh.domain.repository.SubjectRepository
 import com.hehe.planduh.util.deviceMinuteTicker
 import com.hehe.planduh.util.deviceNow
@@ -18,6 +19,7 @@ import java.time.LocalDateTime
 class ScheduleViewModel(
     subjectRepository: SubjectRepository,
     scheduleRepository: ScheduleRepository,
+    settingsRepository: SettingsRepository,
     userId: Int = PlanduhDatabase.DEFAULT_USER_ID,
     private val nowProvider: () -> LocalDateTime = ::deviceNow,
 ) : ViewModel() {
@@ -29,8 +31,9 @@ class ScheduleViewModel(
         subjectRepository.observeInActivePeriod(userId),
         scheduleRepository.observeAll(),
         deviceMinuteTicker(nowProvider),
-    ) { offset, subjects, schedules, now ->
-        buildScheduleUiState(now, offset, subjects, schedules)
+        settingsRepository.settings,
+    ) { offset, subjects, schedules, now, settings ->
+        buildScheduleUiState(now, offset, subjects, schedules, settings.conflictDetectionEnabled)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
