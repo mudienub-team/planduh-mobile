@@ -13,8 +13,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,6 +33,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hehe.planduh.ui.PlanduhViewModelFactory
 import com.hehe.planduh.ui.components.atoms.PlanduhChip
 import com.hehe.planduh.ui.components.atoms.PlanduhFab
+import com.hehe.planduh.ui.components.molecules.EmptyState
 import com.hehe.planduh.ui.components.molecules.TaskCard
 import com.hehe.planduh.ui.components.molecules.TaskStatCard
 import com.hehe.planduh.ui.navigation.LocalNavController
@@ -122,15 +126,23 @@ fun TasksScreen(
 
             if (state.visibleTasks.isEmpty()) {
                 item {
-                    Text(
-                        "Belum ada tugas",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = PlanduhColors.TextSecondary,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                    )
+                    if (state.filter == TaskFilter.entries.first()) {
+                        EmptyState(
+                            icon = Icons.Outlined.TaskAlt,
+                            title = "Belum ada tugas",
+                            message = "Catat tugas kuliahmu supaya tidak ada deadline yang terlewat.",
+                            actionLabel = "Tambah tugas",
+                            onActionClick = onAddClick,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    } else {
+                        EmptyState(
+                            icon = Icons.Outlined.FilterList,
+                            title = "Tidak ada tugas di \"${state.filter.label}\"",
+                            message = "Coba pilih filter lain untuk melihat tugas lainnya.",
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
                 }
             } else {
                 items(state.visibleTasks, key = { it.id }) { task ->
