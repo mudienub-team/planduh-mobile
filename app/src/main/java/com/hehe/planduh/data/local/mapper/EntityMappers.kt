@@ -2,11 +2,13 @@ package com.hehe.planduh.data.local.mapper
 
 import com.hehe.planduh.data.local.entity.NoteEntity
 import com.hehe.planduh.data.local.entity.PeriodEntity
+import com.hehe.planduh.data.local.entity.ReminderLogEntity
 import com.hehe.planduh.data.local.entity.ScheduleEntity
 import com.hehe.planduh.data.local.entity.SubjectEntity
 import com.hehe.planduh.data.local.entity.TaskEntity
 import com.hehe.planduh.domain.note.model.Note
 import com.hehe.planduh.domain.period.model.Period
+import com.hehe.planduh.domain.reminder.model.ReminderLog
 import com.hehe.planduh.domain.reminder.model.ReminderOffset
 import com.hehe.planduh.domain.reminder.model.ReminderUnit
 import com.hehe.planduh.domain.schedule.model.Schedule
@@ -54,6 +56,19 @@ fun Task.toEntity() = TaskEntity(
     deadlineReminderUnit = deadlineReminder?.unit,
     planReminderAmount = planReminder?.amount,
     planReminderUnit = planReminder?.unit,
+)
+
+fun ReminderLogEntity.toDomain() = ReminderLog(
+    id = id,
+    userId = userId,
+    reminderKey = reminderKey,
+    source = source,
+    refId = refId,
+    title = title,
+    body = body,
+    isAlarm = isAlarm,
+    firedAt = firedAt,
+    isRead = isRead,
 )
 
 private fun reminderOf(amount: Int?, unit: ReminderUnit?) =

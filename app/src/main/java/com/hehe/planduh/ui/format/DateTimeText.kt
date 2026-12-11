@@ -1,5 +1,6 @@
 package com.hehe.planduh.ui.format
 
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -76,4 +77,25 @@ fun taskPlanText(now: LocalDateTime, planAt: LocalDateTime): String {
     val days = ChronoUnit.DAYS.between(now.toLocalDate(), date)
     val day = if (days in 0L..6L) date.dayOfWeek.shortName() else date.toShortDateText()
     return "$day ${planAt.toLocalTime().toClockText()}"
+}
+
+/** "Lewat 5 menit", "Lewat 3 jam", "Lewat 2 hari": how long ago [deadline] passed. */
+fun overdueText(now: LocalDateTime, deadline: LocalDateTime): String {
+    val minutes = Duration.between(deadline, now).toMinutes().coerceAtLeast(1)
+    return when {
+        minutes < 60 -> "Lewat $minutes menit"
+        minutes < 24 * 60 -> "Lewat ${minutes / 60} jam"
+        else -> "Lewat ${minutes / (24 * 60)} hari"
+    }
+}
+
+/** "Hari ini 09:55", "Kemarin 19:00", "12 Nov 07:30": when a reminder fired. */
+fun firedAtText(now: LocalDateTime, firedAt: LocalDateTime): String {
+    val date = firedAt.toLocalDate()
+    val day = when (ChronoUnit.DAYS.between(date, now.toLocalDate())) {
+        0L -> "Hari ini"
+        1L -> "Kemarin"
+        else -> date.toShortDateText()
+    }
+    return "$day ${firedAt.toLocalTime().toClockText()}"
 }

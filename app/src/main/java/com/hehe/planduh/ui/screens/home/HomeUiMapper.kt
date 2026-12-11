@@ -26,6 +26,8 @@ fun buildHomeUiState(
     subjects: List<Subject>,
     schedules: List<Schedule>,
     tasks: List<Task>,
+    /** True while the reminder history has entries the student has not read yet (red dot on the bell). */
+    hasUnreadNotification: Boolean = false,
 ): HomeUiState {
     val today = now.toLocalDate()
     val nowTime = now.toLocalTime()
@@ -85,7 +87,7 @@ fun buildHomeUiState(
     return HomeUiState(
         userName = userName,
         dateText = today.toFullDateText(),
-        hasUnreadNotification = true, // temporary, there is no notification model yet
+        hasUnreadNotification = hasUnreadNotification,
         nextClass = nextClass,
         weekDays = weekDays,
         schedules = scheduleItems,

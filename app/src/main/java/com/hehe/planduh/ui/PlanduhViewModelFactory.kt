@@ -13,6 +13,7 @@ import com.hehe.planduh.ui.screens.calendar.CalendarViewModel
 import com.hehe.planduh.ui.screens.home.HomeViewModel
 import com.hehe.planduh.ui.screens.notes.NotesViewModel
 import com.hehe.planduh.ui.screens.notes.form.FormNoteViewModel
+import com.hehe.planduh.ui.screens.notifications.NotificationsViewModel
 import com.hehe.planduh.ui.screens.profile.ProfileViewModel
 import com.hehe.planduh.ui.screens.schedule.ScheduleViewModel
 import com.hehe.planduh.ui.screens.schedule.form.FormScheduleViewModel
@@ -30,6 +31,16 @@ object PlanduhViewModelFactory {
                 subjectRepository = app().subjectRepository,
                 scheduleRepository = app().scheduleRepository,
                 taskRepository = app().taskRepository,
+                reminderLogRepository = app().reminderLogRepository,
+                userId = app().currentUserId(),
+            )
+        }
+        initializer {
+            NotificationsViewModel(
+                taskRepository = app().taskRepository,
+                subjectRepository = app().subjectRepository,
+                scheduleRepository = app().scheduleRepository,
+                reminderLogRepository = app().reminderLogRepository,
                 userId = app().currentUserId(),
             )
         }

@@ -6,6 +6,7 @@ import com.hehe.planduh.data.local.PlanduhDatabase
 import com.hehe.planduh.data.seed.DataSeeder
 import com.hehe.planduh.data.repository.NoteRepositoryImpl
 import com.hehe.planduh.data.repository.PeriodRepositoryImpl
+import com.hehe.planduh.data.repository.ReminderLogRepositoryImpl
 import com.hehe.planduh.data.repository.ScheduleRepositoryImpl
 import com.hehe.planduh.data.repository.SessionRepositoryImpl
 import com.hehe.planduh.data.repository.SettingsRepositoryImpl
@@ -15,6 +16,7 @@ import com.hehe.planduh.data.repository.UserRepositoryImpl
 import com.hehe.planduh.domain.note.repository.NoteRepository
 import com.hehe.planduh.domain.period.repository.PeriodRepository
 import com.hehe.planduh.domain.reminder.notification.ReminderNotifications
+import com.hehe.planduh.domain.reminder.repository.ReminderLogRepository
 import com.hehe.planduh.domain.reminder.scheduler.ReminderScheduler
 import com.hehe.planduh.domain.reminder.service.ReminderService
 import com.hehe.planduh.domain.schedule.repository.ScheduleRepository
@@ -38,6 +40,7 @@ class PlanduhApplication : Application() {
     val scheduleRepository: ScheduleRepository by lazy { ScheduleRepositoryImpl(database.scheduleDao()) }
     val taskRepository: TaskRepository by lazy { TaskRepositoryImpl(database.taskDao()) }
     val noteRepository: NoteRepository by lazy { NoteRepositoryImpl(database.noteDao()) }
+    val reminderLogRepository: ReminderLogRepository by lazy { ReminderLogRepositoryImpl(database.reminderLogDao()) }
     val settingsRepository: SettingsRepository by lazy { SettingsRepositoryImpl(this) }
 
     /** Which account is signed in. Null = the account selector is shown. */

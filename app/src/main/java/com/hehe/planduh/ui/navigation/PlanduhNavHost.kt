@@ -12,6 +12,7 @@ import com.hehe.planduh.ui.screens.auth.AuthRoute
 import com.hehe.planduh.ui.screens.calendar.CalendarRoute
 import com.hehe.planduh.ui.screens.home.HomeRoute
 import com.hehe.planduh.ui.screens.notes.NotesRoute
+import com.hehe.planduh.ui.screens.notifications.NotificationsRoute
 import com.hehe.planduh.ui.screens.notes.form.FormNoteRoute
 import com.hehe.planduh.ui.screens.profile.PeriodsRoute
 import com.hehe.planduh.ui.screens.profile.ProfileRoute
@@ -53,6 +54,7 @@ fun PlanduhNavHost(
             arguments = listOf(navArgument(PlanduhRoutes.NoteIdArg) { type = NavType.IntType }),
         ) { FormNoteRoute() }
         composable(PlanduhTab.Profile.route) { ProfileRoute() }
+        composable(PlanduhRoutes.Notifications) { NotificationsRoute() }
         composable(PlanduhRoutes.Calendar) { CalendarRoute() }
         composable(PlanduhRoutes.Periods) { PeriodsRoute() }
         composable(PlanduhRoutes.Settings) { SettingsRoute() }

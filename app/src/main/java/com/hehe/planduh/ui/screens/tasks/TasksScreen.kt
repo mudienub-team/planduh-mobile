@@ -226,7 +226,7 @@ private fun TasksScreenFilteredPreview() {
                 query = "latihan",
                 subjectId = 1,
                 subjectFilters = listOf(SubjectFilterUi(null, "Semua pelajaran")) +
-                        tasks.map { SubjectFilterUi(it.subjectId, it.subjectName) },
+                    tasks.map { SubjectFilterUi(it.subjectId, it.subjectName) },
             ),
             onQueryChange = {},
             onSubjectSelect = {},

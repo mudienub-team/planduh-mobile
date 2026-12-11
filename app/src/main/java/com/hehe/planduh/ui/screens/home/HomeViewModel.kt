@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.hehe.planduh.data.local.PlanduhDatabase
 import com.hehe.planduh.domain.period.model.Period
 import com.hehe.planduh.domain.period.repository.PeriodRepository
+import com.hehe.planduh.domain.reminder.repository.ReminderLogRepository
 import com.hehe.planduh.domain.schedule.model.Schedule
 import com.hehe.planduh.domain.schedule.repository.ScheduleRepository
 import com.hehe.planduh.domain.subject.model.Subject
@@ -35,6 +36,7 @@ class HomeViewModel(
     subjectRepository: SubjectRepository,
     scheduleRepository: ScheduleRepository,
     taskRepository: TaskRepository,
+    reminderLogRepository: ReminderLogRepository,
     userId: Int = PlanduhDatabase.DEFAULT_USER_ID,
     nowProvider: () -> LocalDateTime = ::deviceNow,
 ) : ViewModel() {
@@ -50,8 +52,15 @@ class HomeViewModel(
     }
 
     // Rebuilt when the database changes and at the start of every minute (device clock).
-    val uiState: StateFlow<HomeUiState> = combine(data, deviceMinuteTicker(nowProvider)) { d, now ->
-        buildHomeUiState(now, d.userName, d.periods, d.subjects, d.schedules, d.tasks)
+    val uiState: StateFlow<HomeUiState> = combine(
+        data,
+        reminderLogRepository.observeUnreadCount(userId),
+        deviceMinuteTicker(nowProvider),
+    ) { d, unread, now ->
+        buildHomeUiState(
+            now, d.userName, d.periods, d.subjects, d.schedules, d.tasks,
+            hasUnreadNotification = unread > 0,
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
