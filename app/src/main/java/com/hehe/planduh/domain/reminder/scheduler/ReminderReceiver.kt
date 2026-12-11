@@ -15,7 +15,13 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val request = ReminderIntents.read(intent) ?: return
         if (request.isAlarm) AlarmService.start(context, request) else ReminderNotifications.show(context, request)
-        resync(context)
+        runAsync(context) { app ->
+            // The history is kept even when the notification itself was blocked, so a missed reminder can still be found.
+            app.sessionRepository.currentUserId.value?.let { userId ->
+                runCatching { app.reminderLogRepository.record(userId, request, request.triggerAt) }
+            }
+            app.reminderService.sync()
+        }
     }
 }
 
@@ -28,12 +34,15 @@ class ReminderRestoreReceiver : BroadcastReceiver() {
 }
 
 /** Weekly classes only have their next occurrence scheduled, so every fired reminder plans the following one. */
-private fun BroadcastReceiver.resync(context: Context) {
+private fun BroadcastReceiver.resync(context: Context) = runAsync(context) { it.reminderService.sync() }
+
+/** Runs [block] off the main thread and keeps the receiver alive until it is done. */
+private fun BroadcastReceiver.runAsync(context: Context, block: suspend (PlanduhApplication) -> Unit) {
     val pending = goAsync()
     val app = context.applicationContext as PlanduhApplication
     CoroutineScope(Dispatchers.IO).launch {
         try {
-            app.reminderService.sync()
+            block(app)
         } finally {
             pending.finish()
         }

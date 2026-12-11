@@ -28,6 +28,7 @@ import com.hehe.planduh.ui.components.molecules.WeekDayItem
 import com.hehe.planduh.ui.components.organisms.HomeHeader
 import com.hehe.planduh.ui.components.organisms.NextClassCard
 import com.hehe.planduh.ui.navigation.LocalNavController
+import com.hehe.planduh.ui.navigation.PlanduhRoutes
 import com.hehe.planduh.ui.navigation.PlanduhTab
 import com.hehe.planduh.ui.navigation.navTo
 import com.hehe.planduh.ui.notifications.NotificationStatusBanner
@@ -64,6 +65,7 @@ fun HomeScreen(
             userName = state.userName,
             dateText = state.dateText,
             hasUnreadNotification = state.hasUnreadNotification,
+            onNotificationClick = { nav?.navTo(PlanduhRoutes.Notifications) },
         )
 
         NotificationStatusBanner(notificationStatus)
@@ -139,6 +141,7 @@ private fun HomeScreenPreview() {
                 subjects = DummyData.subjects,
                 schedules = DummyData.schedules,
                 tasks = DummyData.tasks,
+                hasUnreadNotification = true,
             ),
         )
     }

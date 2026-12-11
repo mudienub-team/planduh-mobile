@@ -10,12 +10,14 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.hehe.planduh.data.local.converter.Converters
 import com.hehe.planduh.data.local.dao.NoteDao
 import com.hehe.planduh.data.local.dao.PeriodDao
+import com.hehe.planduh.data.local.dao.ReminderLogDao
 import com.hehe.planduh.data.local.dao.ScheduleDao
 import com.hehe.planduh.data.local.dao.SubjectDao
 import com.hehe.planduh.data.local.dao.TaskDao
 import com.hehe.planduh.data.local.dao.UserDao
 import com.hehe.planduh.data.local.entity.NoteEntity
 import com.hehe.planduh.data.local.entity.PeriodEntity
+import com.hehe.planduh.data.local.entity.ReminderLogEntity
 import com.hehe.planduh.data.local.entity.ScheduleEntity
 import com.hehe.planduh.data.local.entity.SubjectEntity
 import com.hehe.planduh.data.local.entity.TaskEntity
@@ -29,8 +31,9 @@ import com.hehe.planduh.data.local.entity.UserEntity
         ScheduleEntity::class,
         TaskEntity::class,
         NoteEntity::class,
+        ReminderLogEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -41,6 +44,7 @@ abstract class PlanduhDatabase : RoomDatabase() {
     abstract fun scheduleDao(): ScheduleDao
     abstract fun taskDao(): TaskDao
     abstract fun noteDao(): NoteDao
+    abstract fun reminderLogDao(): ReminderLogDao
 
     companion object {
         const val NAME = "planduh.db"
@@ -74,9 +78,33 @@ abstract class PlanduhDatabase : RoomDatabase() {
             }
         }
 
+        /** v5: history of reminders that fired (the bell on Home). */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `reminder_logs` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`user_id` INTEGER NOT NULL, " +
+                        "`reminder_key` TEXT NOT NULL, " +
+                        "`source` TEXT NOT NULL, " +
+                        "`ref_id` INTEGER, " +
+                        "`title` TEXT NOT NULL, " +
+                        "`body` TEXT NOT NULL, " +
+                        "`is_alarm` INTEGER NOT NULL, " +
+                        "`fired_at` TEXT NOT NULL, " +
+                        "`is_read` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`user_id`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_reminder_logs_user_id_fired_at` " +
+                        "ON `reminder_logs` (`user_id`, `fired_at`)",
+                )
+            }
+        }
+
         fun create(context: Context): PlanduhDatabase =
             Room.databaseBuilder(context.applicationContext, PlanduhDatabase::class.java, NAME)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
     }
 }

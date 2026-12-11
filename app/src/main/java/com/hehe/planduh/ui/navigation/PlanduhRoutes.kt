@@ -29,6 +29,9 @@ object PlanduhRoutes {
 
     fun editNote(noteId: Int) = "notes/edit/$noteId"
 
+    /** Opened from the bell on Home. */
+    const val Notifications = "notifications"
+
     /** Opened from Profil > Kalender Aktivitas. */
     const val Calendar = "profile/calendar"
 
